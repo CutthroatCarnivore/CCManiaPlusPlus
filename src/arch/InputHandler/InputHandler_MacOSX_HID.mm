@@ -189,7 +189,23 @@ static HIDDevice* MakeDevice(InputDevice id) {
   return nullptr;
 }
 
-void InputHandler_MacOSX_HID::AddDevices(int usagePage, int usage, InputDevice& id) {
+// CCMania++ (11/28/2026): console gamepads (PlayStation, Xbox, Nintendo) are numbered after every
+// other joystick, so plugging one in never pushes the dance pad off Joy1 and breaks its key mappings.
+// The Freestyle Chart Designer uses the gamepad as a second device for presets and techniques.
+static bool CCIsConsoleGamepad(io_object_t device) {
+  int vendor = 0;
+  CFTypeRef v = IORegistryEntryCreateCFProperty(device, CFSTR(kIOHIDVendorIDKey), kCFAllocatorDefault, 0);
+  if (v != nullptr) {
+    if (CFGetTypeID(v) == CFNumberGetTypeID()) {
+      CFNumberGetValue(static_cast<CFNumberRef>(v), kCFNumberIntType, &vendor);
+    }
+    CFRelease(v);
+  }
+  return vendor == 0x054c || vendor == 0x045e || vendor == 0x057e;
+}
+
+void InputHandler_MacOSX_HID::AddDevices(int usagePage, int usage, InputDevice& id,
+                                         std::vector<io_object_t>* deferred) {
   io_iterator_t iter;
   CFDictionaryRef dict = GetMatchingDictionary(usagePage, usage);
   kern_return_t ret = IOServiceAddMatchingNotification(
@@ -203,39 +219,48 @@ void InputHandler_MacOSX_HID::AddDevices(int usagePage, int usage, InputDevice& 
 
   m_vIters.push_back(iter);
 
-  // Iterate over the devices and add them
+  // Iterate over the devices and add them. Draining the iterator also arms the notification.
+  // CCMania++: console gamepads are held back in `deferred` and added after every other device.
   while ((device = IOIteratorNext(iter))) {
-    LOG->Trace("\tFound device %d", id);
-    HIDDevice* dev = MakeDevice(id);
-    int num;
-
-    if (!dev) {
-      LOG->Trace("\t\tInvalid id, deleting device");
-      IOObjectRelease(device);
+    if (deferred != nullptr && CCIsConsoleGamepad(device)) {
+      deferred->push_back(device);
       continue;
     }
-
-    if (!dev->Open(device) || (num = dev->AssignIDs(id)) == -1) {
-      LOG->Trace("\tFailed top open or assign id, deleting device");
-      delete dev;
-      IOObjectRelease(device);
-      continue;
-    }
-    io_iterator_t i;
-
-    enum_add(id, num);
-    m_vDevices.push_back(dev);
-
-    ret = IOServiceAddInterestNotification(
-        m_NotifyPort, device, kIOGeneralInterest, InputHandler_MacOSX_HID::DeviceChanged, this, &i);
-
-    if (ret == KERN_SUCCESS) {
-      m_vIters.push_back(i);
-    } else {
-      LOG->Trace("\t\tFailed to add device changed notification, deleting device");
-    }
-    IOObjectRelease(device);
+    AddDeviceObject(device, id);
   }
+}
+
+void InputHandler_MacOSX_HID::AddDeviceObject(io_object_t device, InputDevice& id) {
+  LOG->Trace("\tFound device %d", id);
+  HIDDevice* dev = MakeDevice(id);
+  int num;
+
+  if (!dev) {
+    LOG->Trace("\t\tInvalid id, deleting device");
+    IOObjectRelease(device);
+    return;
+  }
+
+  if (!dev->Open(device) || (num = dev->AssignIDs(id)) == -1) {
+    LOG->Trace("\tFailed top open or assign id, deleting device");
+    delete dev;
+    IOObjectRelease(device);
+    return;
+  }
+  io_iterator_t i;
+
+  enum_add(id, num);
+  m_vDevices.push_back(dev);
+
+  kern_return_t ret = IOServiceAddInterestNotification(
+      m_NotifyPort, device, kIOGeneralInterest, InputHandler_MacOSX_HID::DeviceChanged, this, &i);
+
+  if (ret == KERN_SUCCESS) {
+    m_vIters.push_back(i);
+  } else {
+    LOG->Trace("\t\tFailed to add device changed notification, deleting device");
+  }
+  IOObjectRelease(device);
 }
 
 InputHandler_MacOSX_HID::InputHandler_MacOSX_HID()
@@ -256,8 +281,14 @@ InputHandler_MacOSX_HID::InputHandler_MacOSX_HID()
 
   LOG->Trace("Finding joysticks");
   id = DEVICE_JOY1;
-  AddDevices(kHIDPage_GenericDesktop, kHIDUsage_GD_Joystick, id);
-  AddDevices(kHIDPage_GenericDesktop, kHIDUsage_GD_GamePad, id);
+  // CCMania++: dance pads and other joysticks first, console gamepads (PS3, Xbox, Switch) last,
+  // whichever HID usage each one reports, so a plugged-in controller never takes the pad's Joy1.
+  std::vector<io_object_t> ccConsoleGamepads;
+  AddDevices(kHIDPage_GenericDesktop, kHIDUsage_GD_Joystick, id, &ccConsoleGamepads);
+  AddDevices(kHIDPage_GenericDesktop, kHIDUsage_GD_GamePad, id, &ccConsoleGamepads);
+  for (io_object_t ccDevice : ccConsoleGamepads) {
+    AddDeviceObject(ccDevice, id);
+  }
   LOG->Trace("Finding pump");
   id = DEVICE_PUMP1;
   AddDevices(

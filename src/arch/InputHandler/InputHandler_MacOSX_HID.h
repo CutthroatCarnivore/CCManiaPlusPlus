@@ -31,7 +31,9 @@ class InputHandler_MacOSX_HID : public InputHandler {
   static void DeviceChanged(
       void* refCon, io_service_t service, natural_t messageType, void* arg);
   void StartDevices();
-  void AddDevices(int usagePage, int usage, InputDevice& id);
+  void AddDevices(int usagePage, int usage, InputDevice& id,
+                  std::vector<io_object_t>* deferred = nullptr);
+  void AddDeviceObject(io_object_t device, InputDevice& id);
 
  public:
   InputHandler_MacOSX_HID();

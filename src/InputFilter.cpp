@@ -110,7 +110,8 @@ std::set<DeviceInput> g_DisableRepeat;
  * For pad play, a value of 20ms-50ms seems to result in a better experience.
  * For keyboard play, this is often set to 0.
  * */
-static Preference<float> g_fInputDebounceTime("InputDebounceTime", 0.02f);
+// CC: default 0ms. Debounce was eating real steps on worn pad sensors (12/03/2026).
+static Preference<float> g_fInputDebounceTime("InputDebounceTime", 0.0f);
 
 InputFilter* INPUTFILTER =
     nullptr;  // global and accessible from anywhere in our program

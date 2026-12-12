@@ -21,6 +21,10 @@ Windows and Linux versions are in progress.
 
 The download doesn't bundle anyone else's packs. Grab the NotITG packs you want from the NotITG community and drop them into `Songs`. CCMania++ is tested against Mod Jam Easy Modo, Mods Boot Camp and OISRT - Day 1.
 
+## Mods
+
+- [CC Cyclone](Mods/CC%20Cyclone) - the first official Cutthroat Carnivore mod. Every arrow you hit fires a quick cyclone swirl on all four columns.
+
 ## Status
 
 Still a beta. Every release lists what's new and the known gaps. Not every NotITG effect matches NotITG exactly yet.

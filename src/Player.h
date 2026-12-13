@@ -140,6 +140,9 @@ class Player : public ActorFrame {
   PlayerStageStats* CCGetStageStats() { return m_pPlayerStageStats; }
   void CCReplaceNoteData(const NoteData& nd);
   bool CCCanReplaceNotes() const;
+  // CC fork (Beta 24): YouTube-style seek bar. Notes before fSeconds count as
+  // already handled (hidden, never judged or scored); notes after it play again.
+  void CCSeekToSeconds(float fSeconds);
   void CCSetMineSound(const std::string& path) {
     RageSoundLoadParams sp;
     sp.m_bSupportPan = true;

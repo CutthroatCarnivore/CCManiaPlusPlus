@@ -200,6 +200,11 @@ class ScreenGameplay : public ScreenWithMenuElements {
   PlayerInfo* GetDummyPlayerInfo(int iDummyIndex);
   void Pause(bool bPause) { PauseGame(bPause); }
   bool IsPaused() const { return m_bPaused; }
+  // CC fork (Beta 24): YouTube-style seek bar (theme's clickable progress bar).
+  // Restarts the music at fSeconds and moves every player's notes there. A run
+  // that seeks is a practice run: no saved score, no GrooveStats/ITL submit.
+  void CCSeekToSeconds(float fSeconds);
+  bool m_bCCSeekUsed = false;
   float GetHasteRate();
 
   void FailFadeRemovePlayer(PlayerInfo* pi);

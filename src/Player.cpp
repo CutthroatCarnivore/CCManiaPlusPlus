@@ -910,6 +910,62 @@ void Player::CCReplaceNoteData(const NoteData& nd) {
       m_NoteData.GetTapNoteRangeAllTracks(iNoteRow, MAX_NOTE_ROW));
 }
 
+// CC fork (Beta 24): seek bar. Everything before the new spot is marked handled
+// and hidden (no judgment, no score, no life change); everything from the new
+// spot on is reset so it plays again, then the judging iterators restart there.
+void Player::CCSeekToSeconds(float fSeconds) {
+  if (m_Timing == nullptr) {
+    return;
+  }
+  TimingData::GetBeatArgs beat_info;
+  beat_info.elapsed_time = fSeconds;
+  m_Timing->GetBeatAndBPSFromElapsedTime(beat_info);
+  int iRow = BeatToNoteRow(beat_info.beat);
+  if (iRow < 0) iRow = 0;
+
+  for (NoteData::all_tracks_iterator it =
+           m_NoteData.GetTapNoteRangeAllTracks(0, MAX_NOTE_ROW);
+       !it.IsAtEnd(); ++it) {
+    TapNote& tn = *it;
+    if (tn.type == TapNoteType_Empty) {
+      continue;
+    }
+    if (it.Row() < iRow) {
+      // before the new spot (holds that started before it are skipped whole)
+      if (tn.result.tns == TNS_None) {
+        tn.result.tns =
+            tn.type == TapNoteType_Mine ? TNS_AvoidMine : TNS_Miss;
+      }
+      tn.result.bHidden = true;
+      if (tn.type == TapNoteType_HoldHead) {
+        tn.HoldResult.hns = HNS_Missed;
+        tn.HoldResult.bHeld = false;
+        tn.HoldResult.bActive = false;
+      }
+    } else {
+      tn.result = TapNoteResult();
+      tn.HoldResult = HoldNoteResult();
+    }
+  }
+
+  m_iFirstUncrossedRow = iRow;
+  RageUtil::SafeDelete(m_pIterNeedsTapJudging);
+  m_pIterNeedsTapJudging = new NoteData::all_tracks_iterator(
+      m_NoteData.GetTapNoteRangeAllTracks(iRow, MAX_NOTE_ROW));
+  RageUtil::SafeDelete(m_pIterNeedsHoldJudging);
+  m_pIterNeedsHoldJudging = new NoteData::all_tracks_iterator(
+      m_NoteData.GetTapNoteRangeAllTracks(iRow, MAX_NOTE_ROW));
+  RageUtil::SafeDelete(m_pIterUncrossedRows);
+  m_pIterUncrossedRows = new NoteData::all_tracks_iterator(
+      m_NoteData.GetTapNoteRangeAllTracks(iRow, MAX_NOTE_ROW));
+  RageUtil::SafeDelete(m_pIterUnjudgedRows);
+  m_pIterUnjudgedRows = new NoteData::all_tracks_iterator(
+      m_NoteData.GetTapNoteRangeAllTracks(iRow, MAX_NOTE_ROW));
+  RageUtil::SafeDelete(m_pIterUnjudgedMineRows);
+  m_pIterUnjudgedMineRows = new NoteData::all_tracks_iterator(
+      m_NoteData.GetTapNoteRangeAllTracks(iRow, MAX_NOTE_ROW));
+}
+
 // The human players' notes are their score: a modfile may only swap the notes
 // of NotITG's extra players and of a side nobody is playing.
 bool Player::CCCanReplaceNotes() const {

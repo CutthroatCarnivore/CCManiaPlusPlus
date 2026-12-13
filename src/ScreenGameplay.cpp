@@ -1754,6 +1754,61 @@ void ScreenGameplay::LoadLights() {
       GAMEMAN->GetStepsTypeInfo(StepsType_lights_cabinet).iNumTracks);
 }
 
+// CC fork (Beta 24): seek bar. Same music start as StartPlayingSong, just from
+// fSeconds instead of the top; then every player's notes jump there too.
+void ScreenGameplay::CCSeekToSeconds(float fSeconds) {
+  Song* pSong = GAMESTATE->m_pCurSong;
+  if (pSong == nullptr || m_pSoundMusic == nullptr || GAMESTATE->IsCourseMode()) {
+    return;
+  }
+  const float fLen = pSong->m_fMusicLengthSeconds;
+  if (fLen <= 2.0f) {
+    return;
+  }
+  if (fSeconds < 0.0f) fSeconds = 0.0f;
+  if (fSeconds > fLen - 2.0f) fSeconds = fLen - 2.0f;
+
+  // practice run from here on: nothing gets saved or submitted
+  m_bCCSeekUsed = true;
+  SO_GROUP_ASSIGN(GAMESTATE->m_SongOptions, ModsLevel_Song, m_bSaveScore, false);
+  SO_GROUP_ASSIGN(GAMESTATE->m_SongOptions, ModsLevel_Current, m_bSaveScore, false);
+  STATSMAN->m_CurStageStats.m_bUsedAutoplay = true;
+  FOREACH_PlayerNumber(pn) {
+    STATSMAN->m_CurStageStats.m_player[pn].m_bDisqualified = true;
+  }
+
+  RageSoundParams p;
+  p.m_fSpeed = GAMESTATE->m_SongOptions.GetCurrent().m_fMusicRate;
+  p.StopMode = RageSoundParams::M_CONTINUE;
+  p.m_StartSecond = fSeconds;
+  {
+    float fSecondsToStartFadingOutMusic, fSecondsToStartTransitioningOut;
+    GetMusicEndTiming(
+        fSecondsToStartFadingOutMusic, fSecondsToStartTransitioningOut);
+    if (fSecondsToStartFadingOutMusic < fLen &&
+        fSecondsToStartFadingOutMusic > fSeconds) {
+      p.m_fFadeOutSeconds = MUSIC_FADE_OUT_SECONDS;
+      p.m_LengthSeconds =
+          fSecondsToStartFadingOutMusic + MUSIC_FADE_OUT_SECONDS - fSeconds;
+    }
+  }
+  m_pSoundMusic->SetProperty("AccurateSync", true);
+  m_pSoundMusic->StopPlaying();
+  m_pSoundMusic->Play(false, &p);
+  if (m_bPaused) {
+    m_pSoundMusic->Pause(true);
+  }
+  GAMESTATE->m_Position.m_fMusicSeconds = -5000;
+  UpdateSongPosition(0);
+
+  FOREACH_EnabledPlayerInfo(m_vPlayerInfo, pi) {
+    if (pi->m_pPlayer != nullptr) {
+      pi->m_pPlayer->CCSeekToSeconds(fSeconds);
+    }
+  }
+  MESSAGEMAN->Broadcast("CCSeeked");
+}
+
 void ScreenGameplay::StartPlayingSong(
     float fMinTimeToNotes, float fMinTimeToMusic) {
   ASSERT(fMinTimeToNotes >= 0);
@@ -3680,6 +3735,15 @@ class LunaScreenGameplay : public Luna<ScreenGameplay> {
     lua_pushboolean(L, p->IsPaused());
     return 1;
   }
+  // CC fork (Beta 24): seek bar
+  static int CCSeekToSeconds(T* p, lua_State* L) {
+    p->CCSeekToSeconds(FArg(1));
+    COMMON_RETURN_SELF;
+  }
+  static int CCSeekUsed(T* p, lua_State* L) {
+    lua_pushboolean(L, p->m_bCCSeekUsed);
+    return 1;
+  }
   static int GetHasteRate(T* p, lua_State* L) {
     lua_pushnumber(L, p->GetHasteRate());
     return 1;
@@ -3734,6 +3798,8 @@ class LunaScreenGameplay : public Luna<ScreenGameplay> {
     // sm-ssc additions:
     ADD_METHOD(PauseGame);
     ADD_METHOD(IsPaused);
+    ADD_METHOD(CCSeekToSeconds);
+    ADD_METHOD(CCSeekUsed);
     ADD_METHOD(GetHasteRate);
     ADD_METHOD(HasteTurningPoints);
     ADD_METHOD(HasteAddAmounts);

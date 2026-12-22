@@ -1,0 +1,37 @@
+name: Publish Beta 1 (Linux + Windows)
+
+# Run by hand: Actions tab > Publish Beta 1 (Linux + Windows) > Run workflow.
+# Posts the tested Linux and Windows builds as pre-releases. Mac stays the latest release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      COMMIT: 659acd6ca2a516b0a51ac1f63c524fa752e20e82
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bf36f97a235d9bf1b83641a11dac3d8971d38676
+      - name: Download the Mac Beta 25.2.0 package
+        run: gh release download beta27 --pattern CCManiaPlusPlus-Beta27-Mac.zip --dir "$RUNNER_TEMP"
+      - name: Build the Linux and Windows packages
+        run: ./make-packages.sh "$RUNNER_TEMP/CCManiaPlusPlus-Beta27-Mac.zip" "$RUNNER_TEMP/out"
+      - name: Publish
+        run: |
+          publish() { # tag, title, file, notes
+            if ! gh release view "$1" >/dev/null 2>&1; then
+              gh release create "$1" --target "$COMMIT" --title "$2" --notes-file "$4" --draft --prerelease
+            fi
+            gh release upload "$1" "$RUNNER_TEMP/out/$3" "$RUNNER_TEMP/out/$3.sha256" --clobber
+            gh release edit "$1" --draft=false --prerelease --latest=false
+            echo "LIVE: https://github.com/$GH_REPO/releases/tag/$1" >> "$GITHUB_STEP_SUMMARY"
+          }
+          publish linux-beta1 "CCMania++ Beta 1 (Linux)" CCManiaPlusPlus-LinuxBeta1-x86_64.tar.gz linux-notes.md
+          publish windows-beta1-release "CCMania++ Beta 1 (Windows)" CCManiaPlusPlus-WindowsBeta1-x64.zip windows-notes.md

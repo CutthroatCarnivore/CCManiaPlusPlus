@@ -779,6 +779,13 @@ static LocalizedString COULDNT_OPEN_LOADING_WINDOW(
 #include <cstring>
 #include <fstream>
 #include <iterator>
+// CC fork: where the everyday ITGmania keeps its data, relative to $HOME.
+#if defined(__APPLE__)
+static const char* const kCCDailyDriverDir = "Library/Application Support/ITGmania";
+#else
+static const char* const kCCDailyDriverDir = ".itgmania";  // see ArchHooks_Unix.cpp
+#endif
+
 // CC fork: mount the daily driver's Cache folder (internal SSD) read only at
 // /CCDDCache so Song::LoadFromSongDir can read identical song cache entries
 // from there instead of the slow external drive. Never written to.
@@ -788,7 +795,7 @@ static void CCMountDailyDriverCache(const std::string& sSave) {
   std::error_code ec;
   const char* home = std::getenv("HOME");
   if (!home || fs::exists(fs::path(sSave) / "cc_no_import.txt", ec)) return;
-  fs::path dd = fs::path(home) / "Library/Application Support/ITGmania/Cache";
+  fs::path dd = fs::path(home) / kCCDailyDriverDir / "Cache";
   if (!fs::is_directory(dd / "Songs", ec)) return;
   g_bCCDDCacheMounted = FILEMAN->Mount("dirro", dd.string(), "/CCDDCache");
   LOG->Info("CC fork: daily driver song cache %s (%s)",
@@ -878,7 +885,7 @@ static void CCMountDailyDriverShadows(const std::string& sRoot) {
   const fs::path ddSL = res / "Themes/Simply Love";
   const fs::path ddFB = res / "Themes/_fallback";
   const fs::path ddNS =
-      fs::path(home) / "Library/Application Support/ITGmania/NoteSkins";
+      fs::path(home) / kCCDailyDriverDir / "NoteSkins";
   const fs::path ov = root / "CCOverlay/Themes";
   bool any = false;
 
@@ -933,7 +940,7 @@ static void CCImportDailyDriverSave(const std::string& sDestSave) {
   std::error_code ec;
   const char* home = std::getenv("HOME");
   if (!home) return;
-  fs::path src = fs::path(home) / "Library/Application Support/ITGmania/Save";
+  fs::path src = fs::path(home) / kCCDailyDriverDir / "Save";
   fs::path dst(sDestSave);
   if (!fs::is_directory(src, ec) || fs::exists(dst / "cc_no_import.txt", ec)) return;
   fs::create_directories(dst, ec);

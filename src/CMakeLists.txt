@@ -308,6 +308,14 @@ elseif(APPLE)
              "$<TARGET_FILE_DIR:${SM_EXE_NAME}>/../Resources/")
   endif()
 else() # Linux
+  # CC fork: run on distros older than the build machine (glibc 2.34+, any
+  # libstdc++). See arch/linux_glibc_compat.c.
+  if(WITH_OLD_GLIBC)
+    target_sources("${SM_EXE_NAME}" PRIVATE arch/linux_glibc_compat.c)
+    target_link_options("${SM_EXE_NAME}" PRIVATE
+      -static-libstdc++
+      "LINKER:--wrap=fmod,--wrap=fmodf,--wrap=hypot")
+  endif()
   set_target_properties("${SM_EXE_NAME}"
                         PROPERTIES RUNTIME_OUTPUT_DIRECTORY
                                    "${SM_ROOT_DIR}"

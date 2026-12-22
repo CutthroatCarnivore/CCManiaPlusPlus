@@ -1,0 +1,787 @@
+CCMania++ Beta 1 for Linux - December 22, 2026
+
+First Linux build of CCMania++. Native, no Wine.
+
+How to run: extract it into your home folder, run ./check-linux.sh, then ./CCMania++.sh. ./add-to-app-menu.sh puts it in your app menu.
+
+What's in it
+- The same game as Mac Beta 25.2.0: NotITG mod support, the Cutthroat Carnivore theme and noteskins, and the Top 20 charts
+- If you already use ITGmania, your settings, mappings, profiles and songs come over from ~/.itgmania automatically. Your original install isn't changed.
+
+Needs 64-bit Intel/AMD and glibc 2.34 or newer: Ubuntu 22.04+, Mint 21+, Debian 12+, Fedora 35+, or current Arch.
+
+Known gaps
+- Tested on Ubuntu 24.04 with a virtual display. It hasn't been run on a real graphics card or with a dance pad yet, and other distros are covered by library version, not by a test on each one.
+- GrooveStats, BoogieStats and Arrow Cloud logins haven't been tested from Linux.
+- No ARM build yet.
+- Not every NotITG effect matches NotITG exactly yet (same list as Mac).
+
+Report bugs in #ccmania++ on Discord with what ./check-linux.sh prints.
+
+============================================================
+MAC HISTORY (the same features are in this build)
+============================================================
+
+CCMania++ Beta 25.2.0 (build 27) - December 16, 2026
+
+WHAT'S NEW
+- Arrow Cloud is built in as a third score site, next to GrooveStats and BoogieStats. Scores still go to GrooveStats like always.
+- To link it: make a free account at arrowcloud.dance, then on song select press Left + Right at the same time,
+  pick Arrow Cloud Login and scan the QR code with your phone. One time per profile.
+- After that every eligible run goes to Arrow Cloud by itself (EX, H.EX and ITG leaderboards). The results screen shows whether it went through.
+- Autoplay runs and seek-bar practice runs are never sent, same as GrooveStats. Autoplay is still on by default:
+  Settings > Tweak Hub > Autoplay > Off to play for real.
+- Settings > About lists the score sites.
+- Same engine as Beta 25.1.0. Theme v1.9.4 Build 38.
+- Arrow Cloud is its own service by its own team (arrowcloud.dance). Their module ships here as-is, plus two CCMania++ guards (no autoplay, no practice runs).
+
+------------------------------------------------------------
+
+CCMania++ Beta 25.1.0 (build 26) - December 14, 2026
+New version names: Beta MAJOR.MINOR.PATCH. This is the first one; the old "Beta 26" is now Beta 25.1.0.
+
+WHAT'S NEW
+- Tweak Hub has its real look: black, white and orange. No more caution tape or warning signs. The row you're on lights up orange.
+- Seek bar polish (from the Beta 25 preview): drag up out of the bar and let go to cancel a jump; the bar redraws less, so it's lighter.
+- Same engine as Beta 24. Theme v1.9.3 Build 37.
+
+------------------------------------------------------------
+
+CCMania++ Beta 24 - December 13, 2026
+
+WHAT'S NEW
+- YouTube-style seek bar in gameplay. Move the mouse and the progress bar at the bottom shows up.
+  Hover near it to see the time, then click (or drag) to jump to any part of the song. Great for drilling one section.
+- Skipped notes don't count as misses.
+- Once you jump, that run is practice: the score isn't saved and isn't sent to GrooveStats. It says so on screen.
+- New engine build (adds the seek). Theme v1.9.2 Build 36. Nothing else changed.
+
+------------------------------------------------------------
+
+CCMania++ Beta 23 - December 12, 2026
+
+WHAT'S NEW
+- Theme v1.9.1 Build 35: the cover flow now has all 17 current Suno albums, including the new Beats Per Her album,
+  the Cute, Cringy Christmas Collection and Healer on My Team - 22 Languages, plus new song art
+  (Static Cling, Sugar Crash, CUPCAKE 445: GET COOKED (Dark Trap Remix), Jingle Bells Shut The Front Door,
+  Cinderbella (Version 6), RED TEAM DREAM TEAM (240 BPM)).
+- Same engine as Beta 22. Nothing else changed.
+
+------------------------------------------------------------
+
+CCMania++ Beta 22 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+The new default look
+- Every song shows off the mods out of the box now. No setup.
+- Beat pump is a lot stronger, and the arrows dance to the beat on
+  every chart.
+- 3D motion: the field circles left and right and drifts back into the
+  screen and toward you, with the pump still hitting every beat.
+- 3D ribbon holds.
+- Trippy lane lines on every pack, not just mod charts.
+- Star Tunnel background (Kirby's shader from Altale, by mrcool909090 +
+  PlasticRainbow).
+- Cylinder FX default is Random again.
+- Color filters are off by default so the game stays sharp. Still in
+  Settings if you want them.
+
+Fixes
+- After a mod chart, its mods stayed on for the next song (sometimes
+  with no visible arrows). Every song starts clean now.
+- Arrows could slide off the edge of the screen at the far point of
+  the 3D circle. Guarded.
+
+Same engine as Beta 10-21 (byte for byte). This update is the theme.
+Not pad-playtested yet.
+
+Theme
+- Cutthroat Carnivore theme v1.9.0 (Build 34).
+
+------------------------------------------------------------
+
+CCMania++ Beta 21 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Apple emoji everywhere
+- Emoji now use Apple's emoji (the same ones on your iPhone) instead of
+  the old low-res cartoon set. Left+right menu, the Playlists folder, the
+  song wheel, everywhere.
+- Fix: newer emoji like 🤬 showed up as an empty box (the
+  "Keepers [😢🤬❤️]" playlist). 314 newer emoji added, so they show now.
+- Fix: ❤️ and emoji with skin tones no longer leave a gap after them.
+
+Same engine as Beta 10-20 (byte for byte). This update is the theme.
+
+Theme
+- Cutthroat Carnivore theme v1.8.10 (Build 33), plus Beta 16's Visual FX.
+
+------------------------------------------------------------
+
+CCMania++ Beta 20 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Refreshed album art
+- New covers for Cute Aggression and Cute Aggression [Eurobeat Version]
+  in the menu cover flow. Art only.
+
+Same engine as Beta 10-19 (byte for byte). This update is the theme.
+
+Theme
+- Cutthroat Carnivore theme v1.8.9 (Build 32), plus Beta 16's Visual FX.
+
+------------------------------------------------------------
+
+CCMania++ Beta 19 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Fix: the Autoplay switch sticks
+- Settings > Tweak Hub > Autoplay: picking On read back as Off the next
+  time you opened the game. It stays the way you set it now.
+- If you picked On there before and autoplay keeps turning itself off,
+  that was this bug. Nothing to redo: it reads your pick right from now on.
+
+Same engine as Beta 10-18 (byte for byte). This update is the theme.
+
+Theme
+- Cutthroat Carnivore theme v1.8.8 (Build 31), plus Beta 16's Visual FX.
+
+------------------------------------------------------------
+
+CCMania++ Beta 18 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+New: everybody wins
+- No more giant FAILED banner after a song, and no F grade. You get
+  FANTASTIC with the bobbing 😎 instead, same as the results screen.
+  This game is about getting your workout in and having fun.
+- Fix: the FAILED banner showed up after FANTASTIC autoplay runs. Autoplay
+  never shows FAILED now, whatever the setting.
+- Want the real thing? Settings > Tweak Hub > Show Failed. It's Off by
+  default. Turn it On and the FAILED banner and F grade come back.
+- Display only: life bars, scoring and saved scores work exactly the same.
+
+Same engine as Beta 10-17 (byte for byte). This update is the theme.
+
+Theme
+- Cutthroat Carnivore theme v1.8.7 (Build 30), plus Beta 16's Visual FX.
+
+------------------------------------------------------------
+
+CCMania++ Beta 17 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+New: build number on the title screen
+- The title screen just says which build you're running: "CCMania++
+  Beta 17". The Simply Love / zmod / engine version text is gone from
+  there. It always shows the build you actually opened.
+
+New: Settings > About
+- Exact build and build date, engine version, theme version, songs,
+  noteskins, Visual FX, autoplay, input debounce, display, source code
+  link and credits. Screenshot it when you report a bug.
+
+Fix: the CC Scorecard is back in gameplay
+- The scorecard card vanished during songs. It faded to 30% a few
+  seconds after it loaded, and that happened while the song was still
+  loading, so it was already faded out (on top of the density graph)
+  by the time the arrows showed up.
+- It stays at full brightness the whole song now, moved up into the
+  empty space between the high-score box and the density graph.
+- Scorecard data is the latest scan of every Cutthroat Carnivore pack.
+
+Same engine as Beta 10-16 (byte for byte). This update is the theme.
+
+Theme
+- Cutthroat Carnivore theme v1.8.6 (Build 29), plus Beta 16's Visual FX.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 16 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+New: Visual FX
+- Settings > Visual FX: 36 screen effects from the NotITG community,
+  each with its own On/Off switch and the creator's name on it.
+- On by default: Beat Bloom (by tillvit) and Vignette (by Lego). Neither
+  one moves an arrow, so stamina runs read exactly the same, just
+  prettier. Bloom swells on every beat.
+- Everything else is Off until you turn it on: CRT, VHS, neon bloom,
+  rain mood, color grade, gradient map, glitch lines, speed lines,
+  light rays, cloud and sky backgrounds, and more.
+- The ones that bend the picture (wavy, fisheye, barrel, twist,
+  displace, distort) say "Moves arrows: YES" in their help text. Keep
+  those off for stamina.
+- "All Effects" at the top: Turn All Off, or Back to Defaults.
+- Settings > Tweak Hub > Visual FX is the master switch. Safe Mode
+  turns it off with everything else.
+- Full credits: Themes/Simply Love/Graphics/_CCVisualFX/CREDITS.txt
+
+Shaders by Lego (mago0643), tillvit, ulski, NotITGfan61, ToAve &
+PlasticRainbow, MarkGamed, Nayoto, RodriChamp, Puuro, 4nTh!, aCarson
+and GalaxyUmika, from their NotITG modfiles.
+
+Same engine as Beta 10-15 (byte for byte). This update is the theme.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 15 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Song wheel: easier to see what you're on
+- The song or pack you're on gets a thick electric-cyan frame now instead
+  of warm white. White blended in with the white song names. Cyan sits
+  opposite the red wheel, so it reads for red-green colorblind eyes too.
+- The rows you're not on go a little darker than before.
+
+Autoplay: combo counts like a real run
+- The combo counts up during the song now, colors and 100/1000 bursts
+  included. The engine never counts combo on autoplay, so it just sat
+  there blank.
+- Display only. The results screen still says AUTOPLAY - NOT A REAL
+  SCORE, and autoplay scores are never saved or submitted.
+- The "AutoPlay" label in the middle of the gameplay screen is gone. The
+  results screen already says it. AutoSync messages still show.
+
+Same engine as Beta 10-14 (byte for byte). This update is the theme.
+
+Theme
+- Cutthroat Carnivore theme v1.8.5 (Build 28), same as the standalone
+  theme download.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 14 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Fix: autoplay stays on
+- If you also have regular ITGmania on your Mac, Beta 13's autoplay only
+  stayed on for the first launch. CCMania++ copies your ITGmania settings
+  in every time it opens, and that switched it back off.
+- Your autoplay pick lives in its own file now (Save/CC_Autoplay.txt), so
+  it sticks either way. On by default.
+- Settings > Tweak Hub > Autoplay is the switch that sticks. F8 during a
+  song flips it for that session only.
+
+Tested: two launches of a sandbox copy with the ITGmania settings import
+switching autoplay off each time - on stayed on, and off stayed off.
+
+Same engine as Beta 10-13 (byte for byte). This update is the theme.
+
+Theme
+- Cutthroat Carnivore theme v1.8.4 (Build 27), same as the standalone
+  theme download.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 13 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+New: autoplay is on by default
+- Yeah, you read that right. It's a + build, it's supposed to be
+  ridiculous. Real reason: broken dance pads, and players who can't hit
+  every arrow, can still play and get the workout without getting torched
+  in a cutthroat community.
+- Dance on your pad anyway. Your REAL steps count for calories. Autoplay's
+  hits never do: after every song your calories for today get corrected to
+  just your own steps (worn sensors that double-fire count once). The end
+  screen shows Steps Danced and your calories.
+- Results: FANTASTIC with the shades, the run autoplay played (every
+  judgment, the full score), and AUTOPLAY - NOT A REAL SCORE right under it.
+  Autoplay scores are never saved and never submitted to GrooveStats/ITL.
+  No cheating, no confusion.
+- The live judgment counter and score count along during autoplay, so you
+  can watch the run happen.
+- Want to play for real? Settings > Tweak Hub > Autoplay > Off (sticks),
+  or F8 during a song (that session). Turn All Off in the Tweak Hub
+  never touches it.
+- Only in CCMania++. Regular ITGmania with the theme doesn't change.
+
+Same engine as Beta 10, 11 and 12 (byte for byte). This update is the
+theme and the default settings.
+
+Tested in a sandbox copy: autoplay switching on by itself on a fresh
+install, the Tweak Hub switch, a full song on autoplay with fake pad
+presses (calories in the profile came out to exactly the real-step
+number, autoplay's 29 kcal thrown out, a double-fired sensor counted
+once), the results screen (865 Fantastics, 100.00, FANTASTIC + AUTOPLAY
+tags) and the end screen, with no Lua errors.
+
+Theme
+- Cutthroat Carnivore theme v1.8.3 (Build 26), same as the standalone
+  theme download.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 12 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Fix: steps getting eaten (input debounce is 0ms now)
+- Found live on stream: the input debounce (20-50ms) was throwing away
+  real steps on a worn pad panel. A tired sensor taps contact for a split
+  second, and the debounce tossed the whole press - you hit it, the game
+  never saw it. At 0ms every step lands. Perfect combo right after.
+- This download starts at 0ms. The theme also sets it to 0ms once on
+  installs that already had a higher number. After that it's your call:
+  Settings > Input Options > Input Debounce Time, and it stays how you set it.
+- Sync, global offset, visual delay and timing windows aren't touched.
+
+Same engine as Beta 10 and 11 (byte for byte). This update is the theme
+and the default settings.
+
+Theme
+- Cutthroat Carnivore theme v1.8.1 (Build 24), same as the standalone
+  theme download.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 11 - what's new
+==============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+New: Tweak Hub
+- First row in Settings (Options from the title screen). Every Cutthroat
+  Carnivore UI mod and visual effect in one yellow-and-black panel, each
+  with a plain On/Off switch: Vortex Menus, Cylinder FX, Twin Flame, Enter
+  Spins, Beat Pump, Hold Wiggle, Scroll Names.
+- Safe Mode > Turn All Off switches all of them off right away. Something
+  lagging, stalling or acting weird? Turn all off, then turn them back on
+  one at a time until it breaks again - that's your culprit. Turn All On
+  puts everything back.
+- Sort By: Problems First (most likely to cause trouble on top) or Useful
+  First.
+- Changes save the second you make them, and your detailed settings (Zmod,
+  Player Options) are kept, so a tweak comes back exactly how you had it.
+- Never touched from the Tweak Hub: arrows staying on screen, sync,
+  timing, judgments and score saving.
+- Beat Pump and Hold Wiggle are separate switches now: pump off still lets
+  the holds wiggle with the beat; wiggle off leaves just the pump's zoom.
+- Idea and design: Cutthroat Carnivore. Inspired by iCleaner's
+  troubleshooting mode by Ivano Bilenchi (the idea, not his code).
+
+New: Left + Right menu order
+- On song select, I'm Loving It (add to favorites) is the first option and
+  Song Search is right below it. Everything else keeps its order.
+
+Also
+- Holds wiggle with the beat on every track, even when a song's own mods
+  take over the field.
+- Album art wall and fallback banners updated with the newest covers.
+
+Same engine as Beta 10 (byte for byte). This update is the theme.
+
+Tested in a sandbox copy: Tweak Hub shows first in Settings, both sorts,
+Turn All Off turns every effect off (each one checked), Turn All On brings
+them back, single switches save to disk, and three gameplay runs with the
+pump/wiggle switches in each combination (field zoom and beat mod measured).
+
+Coming next (not in this build): a NotITG Visual Mods section in the Tweak
+Hub - each effect with its own switch and strength/speed settings, mix and
+match - and 3D note and hold paths. They need engine work and get tested
+in-game before they ship.
+
+Theme
+- Cutthroat Carnivore theme v1.8.0 (Build 23), same as the standalone
+  theme download.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 10 - what's new
+==============================
+
+(Beta 9 never went public, so everything in it is new too - it's further down.)
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+New: arrows always stay on screen
+- No mod can push the arrows, or the whole note field, off the screen
+  anymore. Every chart, every modfile, every mod you pick yourself.
+- Tilt, sway, splits, drunk, tipsy and the rest still move the arrows.
+  They just get held where you can always see what you're about to hit,
+  so nobody loses track of a note because it drifted off the edge.
+- Want the full wild version anyway? Opt in: Simply Love Options > Zmod >
+  Off-Screen Arrows > Allow. Off-screen is never on unless you pick it.
+
+New: Twin Flame mods on every chart, Cylinder FX off by default
+- Cylinder FX on the notefield is Off by default now (it tilted and
+  bunched the arrows up so charts got hard to read). Still in Player
+  Options > Cylinder FX if you want it. Profiles that had the old Random
+  default get switched to Off once; after that your pick sticks.
+- The Twin Flame v1 mods ride with the Beat Pump on every chart: the
+  field sways with a small lean, bumpy in the calmer parts, and in the
+  streams it splits into two halves that breathe against each other with
+  a little drunk and tipsy. No speed changes, flips, stealth or column
+  swaps. Player Options > Beat Pump turns the pump and these mods off
+  together.
+- Twin Flame v1 (CCMania++ Stamina Volume 2): the zoomed-out glass copies
+  of your arrows only show up for your own side now. Hit an arrow and
+  every copy shows the same hit - no more fake misses on the copies.
+
+New: Vortex menus
+- Every menu move, the song wheel included, does the Cylinder Vortex: the
+  screen spirals into one spinning ring and straight back out in about a
+  third of a second, then everything is back in place and readable.
+  Enter does a bigger spin. One spiral at a time, no stacking or jerking
+  when you hold a direction.
+- The red outlines around the moving menu pieces are gone. The glow stays.
+- Song wheel: the song or pack you're on can't be missed. Every other row
+  dims, and yours gets a thick warm-white frame with solid bars on both
+  ends. Works by brightness, not color, so it reads for colorblind and
+  low-vision players too.
+
+New: Density on the CC Scorecard card
+- The chart quality card has a DENS score next to GAPS: steps per second
+  and real streams (16+ steps in a row at 5.5+ steps a second) graded
+  against ITL Online 2026 and Starter Pack of Stamina 1 and 2 charts of
+  the same rating. A 10 that plays like an 8 shows it.
+
+Tested: one song from every pack in my library plus the NotITG mod
+chart packs (184 songs), half straight from song select and half through
+Player Options, with 10 mod sets (C, X and M speeds, Reverse, Mini, Tiny,
+Flip, Invert, Hidden, Drunk, Tipsy, Dizzy, Overhead, Hallway, Distant,
+Space, Incoming) and Cylinder FX forced on. Every regular chart kept every
+arrow inside the on-screen limit on every frame. Mod charts that hide
+their own field on purpose still do (same as NotITG).
+
+Theme
+- Cutthroat Carnivore theme v1.7.1 (Build 22), same as the standalone
+  theme download.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 9 - what's new
+=============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Same engine as Beta 8, with the newest Cutthroat Carnivore theme (v1.7.0).
+Every release now ships the latest of everything, so the CCMania++ download,
+the standalone theme and the CCMania++ Stamina Volume 2 pack always match.
+
+New: Beat Pump on every song, every pack
+- The pulse from CCMania++ Stamina Volume 2 now runs on every chart, out
+  of the box. The notefield pumps on every beat (it zooms in on the beat
+  and settles before the next one) and the arrows sway with it (the beat
+  mod), so you can see the rhythm, not just hear it.
+- Bigger than the Volume 2 modfiles had it, and clearly visible from the
+  first beat: about a 14% pump on every beat, growing to about 21-23% in
+  streams and the dense parts.
+- Your noteskin stays exactly how it is. The Voltage arrow flash and
+  receptor bolt still pulse to the BPM on top of it.
+- Visual only. Notes, timing, judgments and scores aren't touched, and it
+  never changes your saved mods. Your own Mini and Beat stay underneath it.
+- Songs that move the field themselves run their own effects instead, so
+  nothing doubles up: NotITG mod charts in CCMania++, and ITGmania Lua
+  mod charts that set Mini or Beat on their own.
+- New option in Player Options: Beat Pump: On / Off. On by default. Off is
+  there if motion bothers you.
+- Same in regular ITGmania with the standalone theme.
+
+CCMania++ Stamina Volume 2 (v1.6.0 Build 7)
+- All 6 modfiles pump harder: the beat pumps and the beat mod are 37.5%
+  bigger, Twin Flame v1's big kick pumps are in every song now, and there's
+  a pump on every beat from the first note to the last so it never drops
+  out.
+
+Fix: judgments on NotITG mod charts with "Judgment Back" on
+- With Judgment Back on, mod charts that use their own judgment art or copy
+  the judgment onto extra playfields (OISRT: Kitty From Hell, Funny Funky
+  Freaky) showed no judgments at all. Judgment Back moves the judgment out
+  of the spot those charts look in.
+- Now on NotITG mod charts the judgment stays in its normal place, the way
+  NotITG has it, so the chart's own judgment art shows up. Every other song
+  keeps Judgment Back exactly how you set it.
+
+Fixes (theme)
+- ITL "(No CMOD)" songs: playing one with a CMod on threw a Lua error
+  instead of showing the "CMod On" warning. The warning shows up now.
+- Song select: picking a song quickly could throw a Lua error when the
+  GrooveStats reply came back after you'd already left the screen. It's
+  ignored now.
+
+Tested: the Beat Pump on my own profile in CCMania++ and in regular
+ITGmania, across ITL Online 2026, DDR, Ben Speirs, Heartcore, The Starter
+Pack of Stamina and the mod chart packs (every arrow on screen every frame,
+the pump standing down on songs with their own mods). The Beta 8
+no-arrows test again on this exact download, plus Kitty From Hell and
+Funny Funky Freaky showing their own judgment art with Judgment Back on.
+
+Theme
+- Cutthroat Carnivore theme v1.7.0 (Build 21), same as the standalone
+  theme download.
+
+Everything from Beta 8 is still in (below).
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 8 - what's new
+=============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Fix: arrows not showing up (any song)
+- Some setups got a blank notefield: no arrows, no receptors, just misses.
+  CCMania++'s NotITG mods were never given a starting value, so whatever
+  was left in memory got in. When the game saved your profile, it wrote
+  that garbage in as your default mods (1,600+ of them, like
+  "9223372036854775807% rotationx4"), and they came back on every song
+  after that. Going through Player Options first happened to clear it,
+  which is why it came and went.
+- Fixed at the source: every mod starts clean now.
+- Profiles that already picked up the garbage get cleaned automatically
+  the first time Beta 8 loads them. Nothing to do on your end. Your speed
+  mod, noteskin and the rest of your settings stay.
+- Safety net: a broken mod value (left-over memory, or a modfile doing
+  0/0) now counts as off instead of throwing the arrows off the screen.
+
+Fix: Cutthroat Carnivore Voltage noteskins
+- Voltage, Voltage Pink and Voltage Red were shipped as links to a folder
+  on my computer, so on everyone else's Mac they were empty. They're real
+  files now.
+
+Tested: 184 songs, one from every pack in my library plus all three
+NotITG community packs. Half straight from song select, half through
+Player Options, with 10 different mod sets (C, X and M speeds, Reverse,
+Mini, Tiny, Flip, Invert, Hidden, Drunk, Tipsy, Dizzy, Overhead,
+Hallway, Distant, Space, Incoming) and the Cylinder effects. Every
+regular song had every arrow on screen on every frame. Also tested on a
+profile Beta 7 had broken: cleaned on load, arrows on screen the whole
+song.
+
+Known gaps
+- Kitty From Hell and Funny Funky Freaky (OISRT - Day 1): their custom
+  judgment graphics didn't load with Judgment Back on. Fixed in Beta 9.
+
+Theme
+- Cutthroat Carnivore theme v1.6.0, same as Beta 7.
+
+Everything from Beta 7 is still in (below).
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 7 - what's new
+=============================
+
+(Beta 6 was a test build that never went public, so everything below is new since Beta 5.)
+
+Still a beta. Something look off? Drop the screen name + a screenshot in
+#ccmania++ on the Discord.
+
+Cylinder Menu FX: the menus move now too
+- The Cylinder Reborn effects aren't just on the notefield anymore. Every
+  menu move swipes the screen like flipping iPhone home screen pages: the
+  menu breaks into a 4x3 grid of live tiles that move the way Cylinder
+  moves app icons, then snap back into place. Title menu, play mode,
+  profiles, song select (cover flow too), player options, results and the
+  Freestyle take menus.
+- Random by default, same as gameplay: every effect plays once before any
+  repeat. Right/down swipe one way, left/up the other. Holding a direction
+  to scroll the wheel gets smaller swipes so you can still read it.
+- Enter fires the combo: a bigger Cylinder swipe plus a NotITG-style mod
+  on the tiles at the same time - drunk, tipsy, tornado, beat, confusion,
+  bumpy, wave, invert, flip, dizzy, mini, stealth or tiny. Every time you
+  confirm something (title choice, play mode, profile, song pick, results);
+  only now and then on the options pages so changing settings stays calm.
+- Visual only. Every button press goes through instantly, nothing is
+  delayed or eaten, nothing is saved. It never runs during gameplay (that
+  has its own Cylinder FX), Freestyle recording, the editor, text entry,
+  key mapping or sync screens.
+- New options in Simply Love Options > Zmod:
+    Cylinder Menu FX: Random / Match my gameplay Cylinder FX / Off
+    Menu FX Size: Subtle / Normal / Wild
+    Enter Mods: Yes / No
+  Off is there if motion bothers you.
+- Engine: new ActorFrameTexture:EnableScreenCapture(true), so the menu is
+  grabbed straight off the screen at full window resolution - no extra
+  drawing. The theme works in regular ITGmania too: there the whole page
+  swipes, tilts and zooms with the effect instead of splitting into tiles.
+- Credit: Cylinder Reborn by Ryan Nair (ryannair05), original Cylinder by
+  Reed Weichler, MIT License. Effects by rweichler, Beta382, supermamon,
+  Qaanol, KnifeOfPi, r_idn, ViktorX11, cylgom, gertab and JGTweaks.
+
+Fixes
+- The results screen no longer freezes after a song. With a few thousand
+  saved score files in one folder, the game re-checked every one of them
+  before saving the new score (5-20+ seconds on a busy drive). New score
+  files now go in small monthly folders (CC-Scores/2026-11 ...). Your old
+  ones stay where they are.
+- Twin Flame v1 (CCMania++ Stamina Volume 2): the Vortex actually shows up
+  now. Cylinder's Vortex throws the four lanes into a circle, so while
+  arrows were coming the readability guard squashed it to nothing and it
+  only showed after the last note. Every arrow you hit and every Vortex
+  drop now swirls the field instead - it twists, the lanes pull in toward
+  the middle, the arrows turn and the field sinks a little. Lanes stay in
+  order, so your score is safe. The full Vortex still opens and closes the
+  song.
+
+Theme
+- Cutthroat Carnivore theme v1.6.0, same as the standalone theme download.
+
+Everything from Beta 5 is still in (below).
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 5 - what's new
+=============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+Cylinder FX on every song
+- Every effect from Cylinder Reborn (the jailbreak tweak that animates your
+  iPhone home screen when you swipe pages) now runs on your notefield. All
+  62 of them: Vortex, Cube, Page Twist, Carousel, Helix, Wave, Rubik's
+  Cube, Hyperspace, Stairs, Wheel... every song, every pack.
+- Random is the default, like Cylinder's random setting: every arrow you
+  hit swipes the field with the next effect, and every effect plays once
+  before any of them repeats.
+- Before the first arrow the field swirls in through an effect, and after
+  the last arrow it leaves through one. Only while no arrows are on screen
+  (it checks your speed mod first).
+- Built to keep your score: arrows always stay in left-down-up-right order,
+  never turn much, and busy streams get smaller swipes automatically.
+  Notes, timing and judgments aren't touched. Scores submit the same as
+  before. It's visual only and never changes your saved mods.
+- A song with its own modfile runs the effects from its modfile instead,
+  so nothing doubles up. CCMania++ Stamina Volume 2 (v1.5.0 Build 6, in
+  the Cutthroat Carnivore packs folder) has Cylinder built into all 6
+  modfiles: Vortex opens each song, hits the drops and pulls the field
+  back in at the end.
+- New options, first page, right before Music Rate:
+    Cylinder FX: Random (all of them) / Off / or pick any one effect
+    Cylinder FX Size: Subtle / Normal / Wild
+- Credit: Cylinder Reborn by Ryan Nair (ryannair05), original Cylinder by
+  Reed Weichler, MIT License. Effects by rweichler, Beta382, supermamon,
+  Qaanol, KnifeOfPi, r_idn, ViktorX11, cylgom, gertab and JGTweaks. Their
+  effect scripts run unchanged; my part is the engine that turns them into
+  notefield mods.
+
+Theme
+- Cutthroat Carnivore theme v1.5.0 Build 17, same as the standalone theme
+  download.
+
+Same engine as Beta 4. Everything from Beta 4 is still in (below).
+
+Tested: all 6 Volume 2 modfiles load with no errors (Twin Flame v1 played
+to the results screen), the Cylinder layer on regular songs, and the same
+files in regular ITGmania.
+
+Coded with AI help (Claude).
+
+------------------------------------------------------------
+
+CCMania++ Beta 4 - what's new
+=============================
+
+Still a beta. Something look off? Drop the song name + a screenshot in
+#ccmania++ on the Discord.
+
+NotITG mod charts
+- Spline paths (SetXSpline, SetZSpline and the rest) now read their points
+  the way NotITG does. A chart that sets only point 1 no longer moves the
+  receptors themselves (WILD RUSH ~redux~'s giant receptors are gone).
+- Extra playfields (players 3-8) start in the middle of the screen like in
+  NotITG instead of on top of player 1 (WILD RUSH's four-field cross).
+- SetInputPlayer works: extra playfields a mod chart hands to your side
+  take your steps (judged on their own, never added to your score). In
+  solo play of a 2-player chart, the other side's fields still play
+  themselves.
+- Custom arrow / hold / arrow-path shaders set from mod scripts
+  (SetArrowShader, SetHoldShader, SetArrowPathShader) are drawn. A hold's
+  head uses the arrow shader and its body the hold shader, like NotITG.
+- Mod scripts run their for-loops the way NotITG's older Lua does: a
+  function made inside a loop shares the loop counter with the rest of
+  the loop. Kokoro no kioku's light sprites relied on that, and the blue
+  wash that covered its middle and end is gone. Only NotITG mod files get
+  this; themes and regular SM5 songs keep normal Lua.
+- spiralx / spiraly / spiralz (and their period / offset) now follow
+  NotITG's formula, measured side by side to within a pixel: the swing
+  grows the farther a note is from its receptor.
+- A stray approach speed with no mod after it (Ayakashi's "*4 ") is
+  quietly skipped like in NotITG instead of logged as an unknown mod.
+- Per-column drunk, bumpyx and zigzag (drunk0, bumpyx2, zigzagperiod3 ...)
+  now work. They used to be ignored, so Teufel's wavy arrow paths came out
+  as straight lines.
+- Mod charts that hand SetPlayerController the AutoPlay setting no longer
+  error out (Unkai).
+
+Tested: all 94 bundled mod charts side by side with NotITG (0 Lua errors,
+down from 2 in Beta 3), the 20 CCMania++ Top 20 songs to the results
+screen, and 12 noteskins.
+
+Known gaps
+- Charts built for two players (e.g. phantom train) look different when you
+  play them solo, same as playing them solo in NotITG.
+- Some modfiles copy your noteskin onto extra playfields, so they look
+  different depending on which noteskin you pick (same as in NotITG).
+- WILD RUSH ~redux~ and Kokoro no kioku: a few frames still look
+  different in side-by-side screenshots. The mod values match NotITG at
+  the same beat; the differences land on one-frame spikes (a tan() drunk
+  burst, a noteskew pop, a giant-arrow hit), so they come and go with
+  timing.
+- Teufel: near the end, NotITG tints the two fields green and red;
+  CCMania++ still shows them white (stealthglowred / stealthglowgreen).
+- Stepper: the tunnel background's colors can differ from NotITG (its
+  shader colors follow a clock that may start at a different time).
+- Removable Disk0: the city video behind the arrows can show up late or
+  black on a busy computer (video decoding).

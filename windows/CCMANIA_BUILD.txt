@@ -1,0 +1,5 @@
+Beta=1
+Version=1
+Built=December 22, 2026
+Platform=Windows
+EngineSHA=659acd6ca2a5

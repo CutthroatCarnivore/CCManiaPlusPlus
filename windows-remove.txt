@@ -1,0 +1,10 @@
+Songs/CCMania++ Top 20/01 - Nympho (Draft D Smooth)/Nympho.ssc.old
+Songs/CCMania++ Top 20/01 - The Real Me/REBUILD_20261124.json
+Songs/CCMania++ Top 20/01 - The Real Me/aware01.ssc.old
+Songs/CCMania++ Top 20/Shut The Front Door v2/MERGE_PROVENANCE.json
+Songs/CCMania++ Top 20/Shut The Front Door v2/PROVENANCE.json
+Themes/Simply Love/BGAnimations/ScreenGameplay underlay/PerPlayer/StepStatistics/default.lua.backup-20260816-063608-before-tournament-stepstats-fix
+Themes/Simply Love/Other/CC Freestyle Take Cleaner (macOS)/Install Take Cleaner.command
+Themes/Simply Love/Other/CC Freestyle Take Cleaner (macOS)/check_deleted_takes.sh
+Themes/Simply Love/Other/CC Freestyle Take Cleaner (macOS)/clean_deleted_takes.sh
+WHATS NEW (Beta 25.2.0).txt

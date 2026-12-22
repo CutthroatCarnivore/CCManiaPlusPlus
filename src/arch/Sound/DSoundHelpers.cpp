@@ -20,6 +20,9 @@
 #endif
 #define DIRECTSOUND_VERSION 0x0700
 #include <dsound.h>
+#ifndef DSBCAPS_TRUEPLAYPOSITION
+#define DSBCAPS_TRUEPLAYPOSITION 0x00080000
+#endif
 
 #if defined(_MSC_VER)
 #pragma comment(lib, "dsound.lib")

@@ -65,7 +65,7 @@ if(MSVC)
   endif()
   # TODO: Provide a proper define for inline.
   target_compile_definitions("mad" PRIVATE inline=__inline)
-elseif(APPLE OR UNIX)
+elseif(APPLE OR UNIX OR MINGW)
   target_compile_definitions("mad" PRIVATE FPM_64BIT=1)
 endif(MSVC)
 

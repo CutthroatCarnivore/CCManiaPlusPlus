@@ -108,6 +108,11 @@ target_compile_definitions("${SM_EXE_NAME}" PRIVATE $<$<CONFIG:MinSizeRel>:MINSI
 target_compile_definitions("${SM_EXE_NAME}" PRIVATE
                            $<$<CONFIG:RelWithDebInfo>:RELWITHDEBINFO>)
 
+if(MINGW)
+  # CC fork: wchar_t is 16-bit here, so upstream's range checks are always true.
+  target_compile_options("${SM_EXE_NAME}" PRIVATE -Wno-type-limits)
+endif()
+
 # For Apple Clang, CMAKE_<LANG>_COMPILER_ID will be set to AppleClang instead of Clang.
 if (POLICY CMP0025)
   cmake_policy(SET CMP0025 NEW)
@@ -115,7 +120,7 @@ endif()
 
 target_compile_options("${SM_EXE_NAME}" PRIVATE
   $<$<CXX_COMPILER_ID:GNU>:
-  -Wall -Wextra -Wno-unused -Wno-unused-parameter -Wno-unknown-pragmas -Werror=type-limits>
+  -Wall -Wextra -Wno-unused -Wno-unused-parameter -Wno-unknown-pragmas $<$<NOT:$<BOOL:${MINGW}>>:-Werror=type-limits>>
   $<$<CXX_COMPILER_ID:Clang>:
     -Wall -Wextra -Wno-unused -Wno-unused-parameter -Wno-unknown-pragmas -Wno-undefined-var-template>
   $<$<CXX_COMPILER_ID:AppleClang>:
@@ -423,23 +428,35 @@ if(WIN32)
               "setupapi.lib"
               "hid.lib")
 
-  sm_add_link_flag("${SM_EXE_NAME}" "/LIBPATH:\"${SM_EXTERN_DIR}/ffmpeg-w32/${SM_WIN32_ARCH}\"")
-  sm_add_link_flag("${SM_EXE_NAME}"
-                   "/LIBPATH:\"$(WindowsSdkDir)Lib\\um\\${SM_WIN32_ARCH}\"")
-  sm_add_link_flag("${SM_EXE_NAME}" "/ERRORREPORT:SEND")
-  sm_add_link_flag("${SM_EXE_NAME}" "/MAPINFO:EXPORTS")
-  sm_add_link_flag("${SM_EXE_NAME}" "/SAFESEH:NO")
-  sm_add_link_flag("${SM_EXE_NAME}" "/NOLOGO")
-  sm_add_link_flag("${SM_EXE_NAME}" "/MAP")
-  sm_add_link_flag("${SM_EXE_NAME}" "/NODEFAULTLIB:wininet.lib")
-  sm_add_link_flag("${SM_EXE_NAME}" "/NODEFAULTLIB:msimg32.lib")
-  sm_add_link_flag("${SM_EXE_NAME}" "/NODEFAULTLIB:libci.lib")
-  set_target_properties("${SM_EXE_NAME}"
-                        PROPERTIES LINK_FLAGS_DEBUG "/NODEFAULTLIB:msvcrt.lib")
-  set_target_properties("${SM_EXE_NAME}"
-                        PROPERTIES LINK_FLAGS_RELEASE "/SUBSYSTEM:WINDOWS")
-  set_target_properties("${SM_EXE_NAME}"
-                        PROPERTIES LINK_FLAGS_MINSIZEREL "/SUBSYSTEM:WINDOWS")
+  if(MSVC)
+    sm_add_link_flag("${SM_EXE_NAME}" "/LIBPATH:\"${SM_EXTERN_DIR}/ffmpeg-w32/${SM_WIN32_ARCH}\"")
+    sm_add_link_flag("${SM_EXE_NAME}"
+                     "/LIBPATH:\"$(WindowsSdkDir)Lib\\um\\${SM_WIN32_ARCH}\"")
+    sm_add_link_flag("${SM_EXE_NAME}" "/ERRORREPORT:SEND")
+    sm_add_link_flag("${SM_EXE_NAME}" "/MAPINFO:EXPORTS")
+    sm_add_link_flag("${SM_EXE_NAME}" "/SAFESEH:NO")
+    sm_add_link_flag("${SM_EXE_NAME}" "/NOLOGO")
+    sm_add_link_flag("${SM_EXE_NAME}" "/MAP")
+    sm_add_link_flag("${SM_EXE_NAME}" "/NODEFAULTLIB:wininet.lib")
+    sm_add_link_flag("${SM_EXE_NAME}" "/NODEFAULTLIB:msimg32.lib")
+    sm_add_link_flag("${SM_EXE_NAME}" "/NODEFAULTLIB:libci.lib")
+    set_target_properties("${SM_EXE_NAME}"
+                          PROPERTIES LINK_FLAGS_DEBUG "/NODEFAULTLIB:msvcrt.lib")
+    set_target_properties("${SM_EXE_NAME}"
+                          PROPERTIES LINK_FLAGS_RELEASE "/SUBSYSTEM:WINDOWS")
+    set_target_properties("${SM_EXE_NAME}"
+                          PROPERTIES LINK_FLAGS_MINSIZEREL "/SUBSYSTEM:WINDOWS")
+  else()
+    # CC fork: MinGW-w64 build (GNU ld ignores #pragma comment(lib)).
+    target_link_directories("${SM_EXE_NAME}" PRIVATE
+                            "${SM_EXTERN_DIR}/ffmpeg-w32/${SM_WIN32_ARCH}")
+    list(APPEND SMDATA_LINK_LIB
+                "opengl32" "glu32" "winmm" "ws2_32" "wsock32" "crypt32" "bcrypt"
+                "dinput8" "dxguid" "d3d9" "ksuser" "dsound" "xinput9_1_0" "ole32" "oleaut32" "uuid"
+                "version" "shlwapi" "shell32" "comdlg32" "comctl32" "gdi32"
+                "user32" "advapi32" "imm32")
+    target_link_options("${SM_EXE_NAME}" PRIVATE -static -mwindows)
+  endif()
 
 elseif(APPLE)
   list(INSERT SMDATA_LINK_LIB
@@ -524,7 +541,7 @@ if(APPLE)
   add_dependencies("${SM_EXE_NAME}" "ffmpeg")
   list(APPEND SM_INCLUDE_DIRS "${SM_FFMPEG_INCLUDE}")
 else()
-  if(MSVC)
+  if(WIN32)
     list(APPEND SM_INCLUDE_DIRS "${SM_EXTERN_DIR}/ffmpeg-w32/include")
   else()
     add_dependencies("${SM_EXE_NAME}" "ffmpeg")

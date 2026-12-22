@@ -21,9 +21,9 @@
 #pragma comment(lib, "xinput.lib")
 #endif
 
-#include <OleAuto.h>
-#include <WbemIdl.h>
-#include <XInput.h>
+#include <oleauto.h>
+#include <wbemidl.h>
+#include <xinput.h>
 
 #include <algorithm>
 #include <cmath>

@@ -27,7 +27,7 @@ std::string hr_ssprintf(int hr, const char* fmt, ...) {
 }
 
 #define DXERRMSG(hrcode, dummy) \
-  case hrcode:                  \
+  case (HRESULT)(hrcode):       \
     return #hrcode;
 
 std::string GetErrorString(HRESULT hr) {

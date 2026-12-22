@@ -11,6 +11,14 @@
 #include "global.h"
 #include "windows.h"
 
+#if defined(__MINGW32__)
+// CC fork: GCC has no structured exception handling; run the block unguarded.
+#define __try if (true)
+#define __except(filter) else
+#define GetExceptionCode() 0
+#define GetExceptionInformation() nullptr
+#endif
+
 REGISTER_LIGHTS_DRIVER_CLASS(Win32Minimaid);
 
 HINSTANCE hMMMAGICDLL = nullptr;

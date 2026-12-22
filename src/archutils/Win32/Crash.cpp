@@ -15,7 +15,7 @@
 #include "RageThreads.h"   // for GetCheckpointLogs
 #include "RestartProgram.h"
 #include "arch/Threads/Threads_Win32.h"
-#include "crash.h"
+#include "Crash.h"
 #include "global.h"
 
 // WARNING: This is called from crash-time conditions!  No malloc() or new!!!

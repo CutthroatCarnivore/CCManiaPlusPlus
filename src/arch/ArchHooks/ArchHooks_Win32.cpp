@@ -14,11 +14,11 @@
 #include "RageThreads.h"
 #include "RageUtil.h"
 #include "archutils/Win32/RegistryAccess.h"
-#include "archutils/win32/AppInstance.h"
-#include "archutils/win32/DebugInfoHunt.h"
-#include "archutils/win32/ErrorStrings.h"
-#include "archutils/win32/RestartProgram.h"
-#include "archutils/win32/crash.h"
+#include "archutils/Win32/AppInstance.h"
+#include "archutils/Win32/DebugInfoHunt.h"
+#include "archutils/Win32/ErrorStrings.h"
+#include "archutils/Win32/RestartProgram.h"
+#include "archutils/Win32/Crash.h"
 #include "global.h"
 
 static HANDLE g_hInstanceMutex;

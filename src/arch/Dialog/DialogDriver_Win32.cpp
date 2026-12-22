@@ -7,12 +7,12 @@
 #include "RageUtil.h"
 #include "ThemeManager.h"
 #include "archutils/Win32/SpecialDirs.h"
-#include "archutils/win32/AppInstance.h"
-#include "archutils/win32/DialogUtil.h"
-#include "archutils/win32/ErrorStrings.h"
-#include "archutils/win32/GraphicsWindow.h"
-#include "archutils/win32/RestartProgram.h"
-#include "archutils/win32/WindowsResources.h"
+#include "archutils/Win32/AppInstance.h"
+#include "archutils/Win32/DialogUtil.h"
+#include "archutils/Win32/ErrorStrings.h"
+#include "archutils/Win32/GraphicsWindow.h"
+#include "archutils/Win32/RestartProgram.h"
+#include "archutils/Win32/WindowsResources.h"
 #include "global.h"
 
 REGISTER_DIALOG_DRIVER_CLASS(Win32);

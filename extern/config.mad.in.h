@@ -131,5 +131,7 @@
 /* Define to `int' if <sys/types.h> does not define. */
 #cmakedefine HAVE_SIZEOF_PID_T 1
 #if !defined(HAVE_SIZEOF_PID_T)
+#if !defined(__MINGW32__)
 typedef int pid_t;
+#endif
 #endif

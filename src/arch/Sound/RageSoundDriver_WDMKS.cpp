@@ -13,7 +13,9 @@
 #include "global.h"
 
 #define _INC_MMREG
+#if !defined(__MINGW32__)
 #define _NTRTL_ /* Turn off default definition of DEFINE_GUIDEX */
+#endif
 #if !defined(DEFINE_WAVEFORMATEX_GUID)
 #define DEFINE_WAVEFORMATEX_GUID(x) \
   (USHORT)(x), 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71

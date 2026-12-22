@@ -786,6 +786,42 @@ static const char* const kCCDailyDriverDir = "Library/Application Support/ITGman
 static const char* const kCCDailyDriverDir = ".itgmania";  // see ArchHooks_Unix.cpp
 #endif
 
+// CC fork: the everyday ITGmania's data folder; empty when it can't be found.
+// Windows keeps it in %APPDATA%\ITGmania (see ArchHooks_Win32Static.cpp).
+static std::filesystem::path CCDailyDriverRoot() {
+#if defined(_WIN32)
+  const wchar_t* appdata = _wgetenv(L"APPDATA");
+  if (!appdata || !*appdata) return {};
+  return std::filesystem::path(appdata) / "ITGmania";
+#else
+  const char* home = std::getenv("HOME");
+  if (!home) return {};
+  return std::filesystem::path(home) / kCCDailyDriverDir;
+#endif
+}
+
+// CC fork: UTF-8 with forward slashes, the form FILEMAN and Preferences.ini use.
+// path::string() throws on Windows for names outside the system code page.
+static std::string CCPathStr(const std::filesystem::path& p) {
+#if defined(_WIN32)
+  return p.generic_u8string();
+#else
+  return p.string();
+#endif
+}
+
+// CC fork: the folder that holds Save, Songs and Themes. On Windows the exe sits
+// one level down, in Program.
+static std::string CCGameRoot() {
+#if defined(_WIN32)
+  return CCPathStr(
+      std::filesystem::u8path(RageFileManagerUtil::sDirOfExecutable)
+          .parent_path());
+#else
+  return RageFileManagerUtil::sDirOfExecutable;
+#endif
+}
+
 // CC fork: mount the daily driver's Cache folder (internal SSD) read only at
 // /CCDDCache so Song::LoadFromSongDir can read identical song cache entries
 // from there instead of the slow external drive. Never written to.
@@ -793,13 +829,13 @@ bool g_bCCDDCacheMounted = false;
 static void CCMountDailyDriverCache(const std::string& sSave) {
   namespace fs = std::filesystem;
   std::error_code ec;
-  const char* home = std::getenv("HOME");
-  if (!home || fs::exists(fs::path(sSave) / "cc_no_import.txt", ec)) return;
-  fs::path dd = fs::path(home) / kCCDailyDriverDir / "Cache";
+  const fs::path ddRoot = CCDailyDriverRoot();
+  if (ddRoot.empty() || fs::exists(fs::u8path(sSave) / "cc_no_import.txt", ec)) return;
+  fs::path dd = ddRoot / "Cache";
   if (!fs::is_directory(dd / "Songs", ec)) return;
-  g_bCCDDCacheMounted = FILEMAN->Mount("dirro", dd.string(), "/CCDDCache");
+  g_bCCDDCacheMounted = FILEMAN->Mount("dirro", CCPathStr(dd), "/CCDDCache");
   LOG->Info("CC fork: daily driver song cache %s (%s)",
-            g_bCCDDCacheMounted ? "mounted" : "not mounted", dd.string().c_str());
+            g_bCCDDCacheMounted ? "mounted" : "not mounted", CCPathStr(dd).c_str());
 }
 
 // CC fork: on a Mac that also has the everyday ITGmania with the Cutthroat
@@ -874,25 +910,24 @@ const CCThemePatch kCCSimplyLovePatches[] = {
 static void CCMountDailyDriverShadows(const std::string& sRoot) {
   namespace fs = std::filesystem;
   std::error_code ec;
-  const fs::path root(sRoot);
+  const fs::path root = fs::u8path(sRoot);
   if (fs::exists(root / "Save/cc_no_import.txt", ec) ||
       fs::exists(root / "Save/cc_no_shadow.txt", ec)) {
     return;
   }
-  const char* home = std::getenv("HOME");
-  if (!home) return;
+  const fs::path ddRoot = CCDailyDriverRoot();
+  if (ddRoot.empty()) return;
   const fs::path res = "/Applications/ITGmania.app/Contents/Resources";
   const fs::path ddSL = res / "Themes/Simply Love";
   const fs::path ddFB = res / "Themes/_fallback";
-  const fs::path ddNS =
-      fs::path(home) / kCCDailyDriverDir / "NoteSkins";
+  const fs::path ddNS = ddRoot / "NoteSkins";
   const fs::path ov = root / "CCOverlay/Themes";
   bool any = false;
 
   // _fallback: only with the overlay the build made (CC's changed files).
   if (fs::is_directory(ddFB, ec) &&
       fs::is_regular_file(ov / "_fallback/Scripts/01 cc_notitg_compat.lua", ec)) {
-    any |= FILEMAN->Mount("dirro", ddFB.string(), "/Themes/_fallback");
+    any |= FILEMAN->Mount("dirro", CCPathStr(ddFB), "/Themes/_fallback");
   }
 
   // Simply Love: only when the daily driver runs the Cutthroat Carnivore theme.
@@ -922,15 +957,15 @@ static void CCMountDailyDriverShadows(const std::string& sRoot) {
       }
     }
     if (ok) {
-      any |= FILEMAN->Mount("dirro", ddSL.string(), "/Themes/Simply Love");
+      any |= FILEMAN->Mount("dirro", CCPathStr(ddSL), "/Themes/Simply Love");
     }
   }
 
   if (fs::is_directory(ddNS, ec)) {
-    FILEMAN->Mount("dirro", ddNS.string(), "/NoteSkins");
+    FILEMAN->Mount("dirro", CCPathStr(ddNS), "/NoteSkins");
   }
   if (any) {
-    FILEMAN->Mount("dirro", ov.string(), "/Themes");  // last mounted wins
+    FILEMAN->Mount("dirro", CCPathStr(ov), "/Themes");  // last mounted wins
   }
   LOG->Info("CC fork: daily driver theme/noteskin shadows %s", any ? "on" : "off");
 }
@@ -938,14 +973,14 @@ static void CCMountDailyDriverShadows(const std::string& sRoot) {
 static void CCImportDailyDriverSave(const std::string& sDestSave) {
   namespace fs = std::filesystem;
   std::error_code ec;
-  const char* home = std::getenv("HOME");
-  if (!home) return;
-  fs::path src = fs::path(home) / kCCDailyDriverDir / "Save";
-  fs::path dst(sDestSave);
+  const fs::path ddRoot = CCDailyDriverRoot();
+  if (ddRoot.empty()) return;
+  fs::path src = ddRoot / "Save";
+  fs::path dst = fs::u8path(sDestSave);
   if (!fs::is_directory(src, ec) || fs::exists(dst / "cc_no_import.txt", ec)) return;
   fs::create_directories(dst, ec);
-  std::ofstream log((dst / "cc_import.log").string(), std::ios::trunc);
-  log << "CC import from " << src.string() << "\n";
+  std::ofstream log(dst / "cc_import.log", std::ios::trunc);
+  log << "CC import from " << CCPathStr(src) << "\n";
   const char* files[] = {"Preferences.ini", "Keymaps.ini", "ThemePrefs.ini",
                          "favorites.txt", "CutthroatFreestyle.ini"};
   for (const char* f : files) {
@@ -963,8 +998,7 @@ static void CCImportDailyDriverSave(const std::string& sDestSave) {
       fs::path rel = fs::relative(it->path(), src, ec);
       fs::path out = dst / rel;
       if (it->is_directory(ec)) { fs::create_directories(out, ec); continue; }
-      std::string name = it->path().filename().string();
-      if (name == ".DS_Store") continue;
+      if (it->path().filename() == ".DS_Store") continue;
       // Newer copy wins (scores included): scores set in the daily driver show up
       // here; a CC score file newer than the daily driver's is kept.
       fs::create_directories(out.parent_path(), ec);
@@ -979,7 +1013,7 @@ static void CCImportDailyDriverSave(const std::string& sDestSave) {
   // to AdditionalSongFoldersReadOnly in the CC copy of Preferences.ini.
   fs::path ddSongs = fs::canonical(src.parent_path() / "Songs", ec);
   if (!ec && fs::is_directory(ddSongs, ec)) {
-    std::ifstream in((dst / "Preferences.ini").string());
+    std::ifstream in(dst / "Preferences.ini");
     std::string line, outText;
     bool found = false;
     const std::string key = "AdditionalSongFoldersReadOnly=";
@@ -988,17 +1022,17 @@ static void CCImportDailyDriverSave(const std::string& sDestSave) {
       if (line.compare(0, key.size(), key) == 0) {
         found = true;
         std::string val = line.substr(key.size());
-        if (val.find(ddSongs.string()) == std::string::npos)
-          val = val.empty() ? ddSongs.string() : val + "," + ddSongs.string();
+        if (val.find(CCPathStr(ddSongs)) == std::string::npos)
+          val = val.empty() ? CCPathStr(ddSongs) : val + "," + CCPathStr(ddSongs);
         line = key + val;
       }
       outText += line + "\n";
     }
     in.close();
-    if (!found) outText += key + ddSongs.string() + "\n";
-    std::ofstream o((dst / "Preferences.ini").string(), std::ios::trunc);
+    if (!found) outText += key + CCPathStr(ddSongs) + "\n";
+    std::ofstream o(dst / "Preferences.ini", std::ios::trunc);
     o << outText;
-    log << "ok   song library " << ddSongs.string() << "\n";
+    log << "ok   song library " << CCPathStr(ddSongs) << "\n";
   }
   ec.clear();
 }
@@ -1032,7 +1066,7 @@ int sm_main(int argc, char* argv[]) {
     FILEMAN->MountUserFilesystems();
   }
   if (bPortable) {
-    CCImportDailyDriverSave(RageFileManagerUtil::sDirOfExecutable + "/Save");
+    CCImportDailyDriverSave(CCGameRoot() + "/Save");
   }
 
   // Set this up next. Do this early, since it's needed for
@@ -1068,8 +1102,8 @@ int sm_main(int argc, char* argv[]) {
   MountFolders(
       "dir", PREFSMAN->m_sAdditionalSongFoldersWritable.Get(), "/Songs");
   if (bPortable) {
-    CCMountDailyDriverCache(RageFileManagerUtil::sDirOfExecutable + "/Save");
-    CCMountDailyDriverShadows(RageFileManagerUtil::sDirOfExecutable);
+    CCMountDailyDriverCache(CCGameRoot() + "/Save");
+    CCMountDailyDriverShadows(CCGameRoot());
   }
   MountFolders(
       "dirro", PREFSMAN->m_sAdditionalCourseFoldersReadOnly.Get(), "/Courses");

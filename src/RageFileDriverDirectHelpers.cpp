@@ -16,6 +16,7 @@
 // clang-format off
 #include <windows.h>
 #include <io.h>
+#include <sys/stat.h>
 // clang-format on
 #else
 #include <dirent.h>

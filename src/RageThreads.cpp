@@ -17,7 +17,7 @@
 #include "global.h"
 
 #if defined(_WIN32)
-#include "archutils/Win32/crash.h"
+#include "archutils/Win32/Crash.h"
 #elif defined(LINUX) || defined(MACOSX)
 #include "archutils/Unix/CrashHandler.h"
 #endif

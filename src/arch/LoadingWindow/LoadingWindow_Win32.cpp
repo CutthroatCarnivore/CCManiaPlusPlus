@@ -19,9 +19,9 @@
 #include "RageSurface_Load.h"
 #include "RageUtil.h"
 #include "arch/ArchHooks/ArchHooks.h"
-#include "archutils/win32/ErrorStrings.h"
-#include "archutils/win32/WindowIcon.h"
-#include "archutils/win32/WindowsResources.h"
+#include "archutils/Win32/ErrorStrings.h"
+#include "archutils/Win32/WindowIcon.h"
+#include "archutils/Win32/WindowsResources.h"
 #include "global.h"
 
 static HBITMAP g_hBitmap = nullptr;

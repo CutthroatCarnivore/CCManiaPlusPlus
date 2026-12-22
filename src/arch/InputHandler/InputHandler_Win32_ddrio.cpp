@@ -16,6 +16,14 @@
 #include "arch/Lights/LightsDriver_Export.h"
 #include "global.h"
 
+#if defined(__MINGW32__)
+// CC fork: GCC has no structured exception handling; run the block unguarded.
+#define __try if (true)
+#define __except(filter) else
+#define GetExceptionCode() 0
+#define GetExceptionInformation() nullptr
+#endif
+
 typedef int (*thread_create_t)(
     int (*proc)(void*), void* ctx, uint32_t stack_sz, unsigned int priority);
 typedef void (*thread_join_t)(int thread_id, int* result);

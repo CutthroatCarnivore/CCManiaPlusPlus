@@ -8,7 +8,11 @@ CCMania++ is ITGmania 1.3.0 plus a layer that runs NotITG modfiles: Lua mods, sh
 
 ### [Get the latest release (Mac, Apple Silicon)](https://github.com/CutthroatCarnivore/CCManiaPlusPlus/releases/latest)
 
-Windows and Linux versions are in progress.
+### [Linux Beta 1 (64-bit Intel/AMD)](https://github.com/CutthroatCarnivore/CCManiaPlusPlus/releases/tag/linux-beta1)
+
+### [Windows Beta 1 (Windows 10/11, 64-bit)](https://github.com/CutthroatCarnivore/CCManiaPlusPlus/releases/tag/windows-beta1-release)
+
+Linux and Windows are first builds. They haven't been tested on a real graphics card or with a dance pad yet, so report anything that breaks in #ccmania++ on Discord.
 
 ## Install
 

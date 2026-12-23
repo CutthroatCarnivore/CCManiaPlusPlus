@@ -18,7 +18,7 @@
 
 #if defined(_WIN32)
 #include "archutils/Win32/Crash.h"
-#elif defined(LINUX) || defined(MACOSX)
+#elif defined(LINUX) || defined(MACOSX) || defined(CC_MOBILE)
 #include "archutils/Unix/CrashHandler.h"
 #endif
 

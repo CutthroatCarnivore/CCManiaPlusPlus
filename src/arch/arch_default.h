@@ -5,7 +5,26 @@
 #include <vector>
 
 /* Define the default driver sets. */
-#if defined(WINDOWS)
+#if defined(CC_MOBILE)
+#include "Mobile/ArchHooks_Mobile.h"
+#include "Mobile/LowLevelWindow_SDL.h"
+
+inline const std::vector<std::string>& GetDefaultInputDriverList() {
+  static const std::vector<std::string> v = {"SDL"};
+  return v;
+}
+
+inline const std::vector<std::string>& GetDefaultMovieDriverList() {
+  static const std::vector<std::string> v = {"Null"};
+  return v;
+}
+
+inline const std::vector<std::string>& GetDefaultSoundDriverList() {
+  static const std::vector<std::string> v = {"SDL", "Null"};
+  return v;
+}
+
+#elif defined(WINDOWS)
 #include "ArchHooks/ArchHooks_Win32.h"
 #include "LoadingWindow/LoadingWindow_Win32.h"
 #include "LowLevelWindow/LowLevelWindow_Win32.h"

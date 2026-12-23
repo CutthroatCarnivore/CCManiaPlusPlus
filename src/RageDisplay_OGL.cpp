@@ -732,8 +732,12 @@ void SetupExtensions() {
   const float fGLVersion = StringToFloat((const char*)glGetString(GL_VERSION));
   g_glVersion = std::lrint(fGLVersion * 10);
 
+#if defined(CC_MOBILE)
+  const float fGLUVersion = 1.3f;  // no GLU on phones; gl4es builds the mipmaps
+#else
   const float fGLUVersion =
       StringToFloat((const char*)gluGetString(GLU_VERSION));
+#endif
   g_gluVersion = std::lrint(fGLUVersion * 10);
 
 #ifndef HAVE_X11  // LLW_X11 needs to init GLEW early for GLX exts

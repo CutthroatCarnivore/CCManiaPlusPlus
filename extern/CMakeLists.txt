@@ -1,4 +1,6 @@
-include(CMakeProject-hidapi.cmake)
+if(NOT CC_MOBILE)
+  include(CMakeProject-hidapi.cmake)
+endif()
 include(CMakeProject-lua.cmake)
 include(CMakeProject-glew.cmake)
 include(CMakeProject-json.cmake)
@@ -16,4 +18,6 @@ include(CMakeProject-ixwebsocket.cmake)
 include(CMakeProject-miniz.cmake)
 
 # External projects
-include(CMakeProject-libusb.cmake)
+if(NOT CC_MOBILE)
+  include(CMakeProject-libusb.cmake)
+endif()

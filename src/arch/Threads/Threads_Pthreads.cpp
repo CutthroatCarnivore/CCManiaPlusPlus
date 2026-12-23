@@ -221,7 +221,11 @@ CONDATTR_SET_CLOCK g_CondattrSetclock = nullptr;
 bool bInitialized = false;
 
 #if defined(UNIX)
+#if defined(CC_MOBILE)
+clockid_t GetClock() { return CLOCK_MONOTONIC; }
+#else
 clockid_t GetClock() { return ArchHooks_Unix::GetClock(); }
+#endif
 
 void InitMonotonic() {
   if (bInitialized) {

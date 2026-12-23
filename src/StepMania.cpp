@@ -1062,6 +1062,9 @@ int sm_main(int argc, char* argv[]) {
   FILEMAN->MountInitialFilesystems();
 
   bool bPortable = DoesFileExist("/Portable.ini");
+#if defined(CC_MOBILE)
+  bPortable = false;  // CC fork: ArchHooks_Mobile already mounted everything
+#endif
   if (!bPortable) {
     FILEMAN->MountUserFilesystems();
   }
@@ -1115,6 +1118,11 @@ int sm_main(int argc, char* argv[]) {
   /* One of the above filesystems might contain files that affect preferences
    * (e.g. Data/Static.ini). Re-read preferences. */
   PREFSMAN->ReadPrefsFromDisk();
+#if defined(CC_MOBILE)
+  // CC fork: phones come in many shapes; always fill the screen.
+  PREFSMAN->m_fDisplayAspectRatio.Set(HOOKS->GetDisplayAspectRatio());
+  PREFSMAN->m_bVsync.Set(true);
+#endif
   ApplyLogPreferences();
 
   // This needs PREFSMAN.

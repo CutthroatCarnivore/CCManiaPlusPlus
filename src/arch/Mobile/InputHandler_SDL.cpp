@@ -1,8 +1,11 @@
 #include "InputHandler_SDL.h"
 
 #include <SDL.h>
+#include <unistd.h>
 
 #include <cmath>
+#include <cstdlib>
+#include <string>
 
 #include "RageInputDevice.h"
 #include "RageLog.h"
@@ -229,6 +232,29 @@ void InputHandler_SDL::Handle(const Queued& q) {
   }
 }
 
+// Hands-free check for machines that can't touch the glass: with a file
+// named cc_test_taps in the game folder, fingers tap the middle of every menu and roll over the four columns in a song.
+static void TestTaps(bool bGameplay) {
+  static const bool bOn = [] {
+    const char* h = std::getenv("CC_MOBILE_HOME");
+    return h && access((std::string(h) + "/cc_test_taps").c_str(), F_OK) == 0;
+  }();
+  static Uint32 next = 9000;
+  static bool bDown = false;
+  static int n = 0;
+  if (!bOn || SDL_GetTicks() < next) return;
+  SDL_Event e = {};
+  e.type = bDown ? SDL_FINGERUP : SDL_FINGERDOWN;
+  e.tfinger.touchId = 77;
+  e.tfinger.fingerId = 77;
+  e.tfinger.x = bGameplay ? .125f + .25f * (n % 4) : .5f;
+  e.tfinger.y = bGameplay ? .8f : .5f;
+  SDL_PushEvent(&e);
+  if (bDown) ++n;
+  bDown = !bDown;
+  next = SDL_GetTicks() + (bDown || bGameplay ? 60 : 4000);
+}
+
 void InputHandler_SDL::Update() {
   SDL_Event e;
   while (SDL_PollEvent(&e)) {
@@ -239,6 +265,7 @@ void InputHandler_SDL::Update() {
 
   Screen* pScreen = SCREENMAN ? SCREENMAN->GetTopScreen() : nullptr;
   const bool bGameplay = pScreen && pScreen->GetScreenType() == gameplay;
+  TestTaps(bGameplay);
   RageTimer now;
   now.Touch();
   if (bGameplay != m_bGameplay) {

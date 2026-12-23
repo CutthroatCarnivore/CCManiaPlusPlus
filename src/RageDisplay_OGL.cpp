@@ -1,5 +1,7 @@
 #include "RageDisplay_OGL.h"
 
+#include "CCShaderES.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -278,6 +280,15 @@ std::string GetInfoLog(GLhandleARB h) {
   return sRet;
 }
 
+// CC fork: true on phones (OpenGL ES through gl4es).
+static bool CCIsGLES() {
+  static const bool b = [] {
+    const char* v = reinterpret_cast<const char*>(glGetString(GL_VERSION));
+    return v != nullptr && strstr(v, "gl4es") != nullptr;
+  }();
+  return b;
+}
+
 GLhandleARB CompileShader(
     GLenum ShaderType, std::string sFile, std::vector<std::string> asDefines) {
   /* XXX: This would not be necessary if it wasn't for the special case for Cel.
@@ -306,6 +317,11 @@ GLhandleARB CompileShader(
           file.GetError().c_str());
       return 0;
     }
+  }
+
+  if (CCIsGLES()) {
+    std::vector<CCUniformDefault> vUnused;
+    sBuffer = CCConvertShaderToES(sBuffer, vUnused);
   }
 
   LOG->Trace("Compiling shader %s", sFile.c_str());
@@ -1810,8 +1826,13 @@ static const char* g_szCCDefaultFrag =
     "void main() { gl_FragColor = texture2D(sampler0, textureCoord) * color; }\n";
 
 static GLhandleARB CCCompileFromSource(
-    GLenum type, const std::string& sSource, const std::string& sName) {
+    GLenum type, const std::string& sSourceIn, const std::string& sName,
+    std::vector<CCUniformDefault>* pDefaults = nullptr) {
   GLhandleARB h = glCreateShaderObjectARB(type);
+  std::vector<CCUniformDefault> vUnused;
+  const std::string sSource =
+      CCIsGLES() ? CCConvertShaderToES(sSourceIn, pDefaults ? *pDefaults : vUnused)
+                 : sSourceIn;
   const GLcharARB* p = sSource.c_str();
   GLint len = static_cast<GLint>(sSource.size());
   glShaderSourceARB(h, 1, &p, &len);
@@ -1849,10 +1870,13 @@ uintptr_t RageDisplay_Legacy::CCCompileShader(
   std::string sVert = g_szCCDefaultVert, sFrag = g_szCCDefaultFrag;
   if (!sVertFile.empty() && !CCReadFile(sVertFile, sVert)) return 0;
   if (!sFragFile.empty() && !CCReadFile(sFragFile, sFrag)) return 0;
+  std::vector<CCUniformDefault> vDefaults;
   GLhandleARB hv = CCCompileFromSource(GL_VERTEX_SHADER_ARB, sVert,
-                                       sVertFile.empty() ? "(default vert)" : sVertFile);
+                                       sVertFile.empty() ? "(default vert)" : sVertFile,
+                                       &vDefaults);
   GLhandleARB hf = CCCompileFromSource(GL_FRAGMENT_SHADER_ARB, sFrag,
-                                       sFragFile.empty() ? "(default frag)" : sFragFile);
+                                       sFragFile.empty() ? "(default frag)" : sFragFile,
+                                       &vDefaults);
   if (hv == 0 || hf == 0) {
     if (hv) glDeleteObjectARB(hv);
     if (hf) glDeleteObjectARB(hf);
@@ -1871,6 +1895,18 @@ uintptr_t RageDisplay_Legacy::CCCompileShader(
               sFragFile.c_str(), GetInfoLog(prog).c_str());
     glDeleteObjectARB(prog);
     return 0;
+  }
+  if (!vDefaults.empty()) {
+    const GLhandleARB hOld = glGetHandleARB(GL_PROGRAM_OBJECT_ARB);
+    glUseProgramObjectARB(prog);
+    for (const CCUniformDefault& d : vDefaults) {
+      if (d.bInt) {
+        CCSetUniformInt((uintptr_t)(prog), d.sName, static_cast<int>(d.v[0]));
+      } else {
+        CCSetUniform((uintptr_t)(prog), d.sName, static_cast<int>(d.v.size()), d.v.data());
+      }
+    }
+    glUseProgramObjectARB(hOld);
   }
   LOG->Trace("CC shader: compiled %s / %s", sVertFile.c_str(), sFragFile.c_str());
   return (uintptr_t)(prog);

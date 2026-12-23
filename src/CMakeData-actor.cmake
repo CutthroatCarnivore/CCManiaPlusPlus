@@ -1,6 +1,7 @@
 list(APPEND SMDATA_ACTOR_BASE_SRC
             "Actor.cpp"
             "CCShader.cpp"
+            "CCShaderES.cpp"
             "CCSplines.cpp"
             "ActorFrame.cpp"
             "ActorFrameTexture.cpp"
@@ -23,6 +24,7 @@ list(APPEND SMDATA_ACTOR_BASE_SRC
 list(APPEND SMDATA_ACTOR_BASE_HPP
             "Actor.h"
             "CCShader.h"
+            "CCShaderES.h"
             "CCSplines.h"
             "ActorFrame.h"
             "ActorFrameTexture.h"

@@ -1,0 +1,47 @@
+name: Android test build
+
+on:
+  push:
+    branches: [mobile-port]
+    paths-ignore: ["Mobile/ios*", "Mobile/README.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --depth 1 extern/IXWebSocket extern/mbedtls extern/zlib extern/ogg extern/vorbis extern/libtommath extern/libtomcrypt extern/stb
+      - name: Fetch SDL2, gl4es and the game files
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          cd "$RUNNER_TEMP"
+          git clone -q --depth 1 -b release-2.32.10 https://github.com/libsdl-org/SDL
+          git clone -q https://github.com/ptitSeb/gl4es
+          git -C gl4es checkout -q afa2a3466a91b6e84c284e95e7586107c4cbd869
+          git -C gl4es apply "$GITHUB_WORKSPACE/Mobile/gl4es-cc-fixes.patch"
+          gh release download linux-beta1 -R "$GITHUB_REPOSITORY" --pattern '*.tar.gz' -D .
+          mkdir -p game && tar -xzf CCManiaPlusPlus-LinuxBeta1-x86_64.tar.gz -C game && rm ./*.tar.gz
+          mv game/CCManiaPlusPlus game/Game
+          rm -f game/Game/itgmania game/Game/*.sh game/Game/README.txt game/Game/Portable.ini "game/Game/WHATS NEW (Linux Beta 1).txt"
+          sed -i 's/^Platform=.*/Platform=Android/' game/Game/CCMANIA_BUILD.txt
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - name: Build
+        run: |
+          NDK=$(ls "$ANDROID_HOME/ndk" | grep '^27' | sort -V | tail -1)
+          cd Mobile/android
+          gradle --no-daemon :app:assembleRelease -Pndk="$NDK" -Pabis=arm64-v8a,x86_64 \
+            -PsdlDir="$RUNNER_TEMP/SDL" -Pgl4esDir="$RUNNER_TEMP/gl4es" -PgameDir="$RUNNER_TEMP/game" 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -vE "warning:|note:" | tail -150
+          test "${PIPESTATUS[0]}" = 0
+          ls -la app/build/outputs/apk/release
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: Mobile/android/app/build/outputs/apk/release/*.apk, compression-level: 0 }

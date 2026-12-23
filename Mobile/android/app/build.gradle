@@ -1,0 +1,35 @@
+plugins { id "com.android.application" }
+
+// Pass -PsdlDir, -Pgl4esDir and -PgameDir (a folder that contains Game/).
+def abis = (project.findProperty("abis") ?: "arm64-v8a").split(",")
+android {
+    namespace "com.cutthroatcarnivore.ccmania"
+    compileSdk 34
+    if (project.hasProperty("ndk")) ndkVersion project.property("ndk")
+    defaultConfig {
+        applicationId "com.cutthroatcarnivore.ccmania"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "Beta 1"
+        ndk { abiFilters(*abis) }
+        externalNativeBuild { cmake {
+            arguments "-DANDROID_STL=c++_shared", "-DCC_SDL_DIR=${project.property('sdlDir')}",
+                      "-DCC_GL4ES_DIR=${project.property('gl4esDir')}", "-DCMAKE_BUILD_TYPE=Release"
+            targets "ccmania"
+        } }
+    }
+    externalNativeBuild { cmake { path "../../CMakeLists.txt"; version "3.22.1" } }
+    sourceSets.main {
+        java.srcDirs += "${project.property('sdlDir')}/android-project/app/src/main/java"
+        if (project.hasProperty("gameDir")) assets.srcDirs = [project.property("gameDir")]
+    }
+    // Songs, themes and fonts are read straight out of the APK: nothing may be skipped
+    // (the default pattern drops folders that start with "_").
+    androidResources {
+        ignoreAssetsPattern "!.git"
+        noCompress ""
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+    lint { checkReleaseBuilds false; abortOnError false }
+}

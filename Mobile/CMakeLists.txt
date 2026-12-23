@@ -49,6 +49,7 @@ set(HAS_PTHREAD TRUE)
 set(CC_MOBILE TRUE)
 add_subdirectory("${ROOT}/extern" extern)
 target_compile_definitions(glew PRIVATE CC_MOBILE)
+target_compile_definitions(lua-5.1 PRIVATE CC_MOBILE)
 
 set(SM_VERSION_GIT "${SM_VERSION_TRADITIONAL}")
 string(TIMESTAMP SM_TIMESTAMP_DATE "%Y%m%d")

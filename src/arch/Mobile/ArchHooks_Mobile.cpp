@@ -56,8 +56,12 @@ int64_t ArchHooks::GetSystemTimeInMicroseconds() {
 void ArchHooks::MountInitialFilesystems(const std::string& sDirOfExecutable) {
   const std::string sData = Env("CC_MOBILE_DATA", sDirOfExecutable);
   const std::string sZip = Env("CC_MOBILE_ZIP", "");
-  if (!sZip.empty()) FILEMAN->Mount("zip", sZip, "/");
-  FILEMAN->Mount("dirro", sData, "/");
+  if (!sZip.empty()) {  // Android: the game files stay inside the APK
+    const size_t n = sZip.rfind('/');
+    FILEMAN->Mount("dirro", sZip.substr(0, n), "/cc_apk");
+    FILEMAN->Mount("zip", "/cc_apk" + sZip.substr(n), "/");
+  }
+  if (sZip.empty()) FILEMAN->Mount("dirro", sData, "/");
   // The writable folder: on iOS the app's folder in Files, on Android
   // Android/data/<app>/files. New songs and noteskins are dropped in here.
   const std::string sHome = Env("CC_MOBILE_HOME", sDirOfExecutable);

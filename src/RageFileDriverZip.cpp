@@ -228,6 +228,15 @@ int RageFileDriverZip::ProcessCdirFileHdr(FileInfo& info) {
     return 0;
   }
 
+#if defined(CC_MOBILE)
+  // CC fork: an APK keeps the game files under assets/Game.
+  if (m_sPath.size() > 4 && m_sPath.compare(m_sPath.size() - 4, 4, ".apk") == 0) {
+    static const std::string kPrefix = "assets/Game/";
+    if (info.m_sName.compare(0, kPrefix.size(), kPrefix) != 0) return 0;
+    info.m_sName.erase(0, kPrefix.size());
+  }
+#endif
+
   info.m_iFilePermissions = 0;
   enum { MADE_BY_UNIX = 3 };
   switch (iOSMadeBy) {

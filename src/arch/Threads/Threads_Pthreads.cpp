@@ -118,7 +118,7 @@ ThreadImpl* MakeThread(
   // Ensure there is always a terminating NUL character.
   thread->name[maxNameLen - 1] = '\0';
 
-#ifndef MACOSX
+#if !defined(__APPLE__)
   // macOS/BSD can only set the name of the calling thread
   ret = pthread_setname_np(thread->thread, thread->name);
   if (ret != 0 && LOG) {
@@ -140,7 +140,7 @@ MutexImpl_Pthreads::~MutexImpl_Pthreads() {
 }
 
 bool MutexImpl_Pthreads::Lock() {
-#if defined(MACOSX)
+#if defined(__APPLE__)
   int ret;
   do {
     ret = pthread_mutex_lock(&mutex);

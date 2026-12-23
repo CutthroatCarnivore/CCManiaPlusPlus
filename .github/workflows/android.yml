@@ -41,7 +41,12 @@ jobs:
           cd Mobile/android
           gradle --no-daemon :app:assembleRelease -Pndk="$NDK" -Pabis=arm64-v8a,x86_64 \
             -PsdlDir="$RUNNER_TEMP/SDL" -Pgl4esDir="$RUNNER_TEMP/gl4es" -PgameDir="$RUNNER_TEMP/game" 2>&1 | tee "$RUNNER_TEMP/gradle.log" | grep -vE "warning:|note:" | tail -150
-          test "${PIPESTATUS[0]}" = 0
+          if [ "${PIPESTATUS[0]}" != 0 ]; then
+            for d in $(find app/.cxx -name build.ninja -path '*arm64*' -printf '%h\n'); do
+              "$ANDROID_HOME/cmake/3.22.1/bin/ninja" -C "$d" -k 0 ccmania 2>&1 | grep -E "error:|undefined" | sort | uniq -c | sort -rn | head -60
+            done
+            exit 1
+          fi
           ls -la app/build/outputs/apk/release
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: Mobile/android/app/build/outputs/apk/release/*.apk, compression-level: 0 }

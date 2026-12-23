@@ -15,3 +15,5 @@ for i in 1 2 3; do sleep 10; for x in 300 900 1500 2100; do tap $x 900; done; sh
 adb logcat -d > shots/logcat.txt
 adb pull /sdcard/Android/data/$P/files/Logs shots/Logs || true
 adb shell pidof $P && echo STILL RUNNING
+echo "--- app log"; grep -E "F DEBUG|FORTIFY|E SDL|F libc|AndroidRuntime" shots/logcat.txt | cut -c1-220 | head -60
+echo "--- game log"; tail -40 shots/Logs/log.txt 2>/dev/null

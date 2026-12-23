@@ -50,6 +50,11 @@ set(CC_MOBILE TRUE)
 add_subdirectory("${ROOT}/extern" extern)
 target_compile_definitions(glew PRIVATE CC_MOBILE GLEW_NO_GLU)
 target_compile_definitions(lua-5.1 PRIVATE CC_MOBILE)
+if(ANDROID)
+  # Lua keeps a string's text right after its header, which Android's strchr check
+  # mistakes for reading past the end and aborts.
+  target_compile_options(lua-5.1 PRIVATE -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0)
+endif()
 
 set(SM_VERSION_GIT "${SM_VERSION_TRADITIONAL}")
 string(TIMESTAMP SM_TIMESTAMP_DATE "%Y%m%d")

@@ -3,7 +3,7 @@
 <plist version="1.0"><dict>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleExecutable</key><string>ccmania</string>
-<key>CFBundleIdentifier</key><string>com.cutthroatcarnivore.ccmaniaplusplus</string>
+<key>CFBundleIdentifier</key><string>com.anthonybrant.ccmaniaplusplus</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 <key>CFBundleName</key><string>CCMania++</string>
 <key>CFBundleDisplayName</key><string>CCMania++</string>

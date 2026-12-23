@@ -1,7 +1,7 @@
 #ifndef SPECIALDIRS_H
 #define SPECIALDIRS_H
 
-#if defined(ANDROID)
+#if defined(ANDROID) && !defined(CC_MOBILE)
 #include "Android/SpecialDirs.h"
 #elif defined(_WIN32)
 #include "Win32/SpecialDirs.h"

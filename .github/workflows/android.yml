@@ -30,6 +30,7 @@ jobs:
           mkdir -p game && tar -xzf CCManiaPlusPlus-LinuxBeta1-x86_64.tar.gz -C game && rm ./*.tar.gz
           mv game/CCManiaPlusPlus game/Game
           rm -f game/Game/itgmania game/Game/*.sh game/Game/README.txt game/Game/Portable.ini "game/Game/WHATS NEW (Linux Beta 1).txt"
+          sed -i 's/^AutoPlay=.*/AutoPlay=Human/' game/Game/Save/Preferences.ini
           sed -i 's/^Platform=.*/Platform=Android/' game/Game/CCMANIA_BUILD.txt
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }

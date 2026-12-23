@@ -114,6 +114,9 @@ if(ANDROID)
   target_link_libraries(ccmania PRIVATE ${LIBS} SDL2 android log dl m z)
 elseif(CC_IOS)
   target_link_libraries(ccmania PRIVATE ${LIBS} SDL2main SDL2-static)
+  # SDL2 has no UIScene support, and iOS 27 stops apps linked against its own SDK that
+  # lack it. Recording the iOS 18 SDK keeps UIKit's older app lifecycle.
+  target_link_options(ccmania PRIVATE "LINKER:-platform_version,ios,${CMAKE_OSX_DEPLOYMENT_TARGET},18.0")
 else()
   target_link_libraries(ccmania PRIVATE ${LIBS} SDL2-static)
 endif()

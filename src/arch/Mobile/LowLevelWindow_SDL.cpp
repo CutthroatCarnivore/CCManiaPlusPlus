@@ -1,6 +1,9 @@
 #include "LowLevelWindow_SDL.h"
 
 #include <SDL.h>
+#if defined(__APPLE__)
+#include <SDL_syswm.h>
+#endif
 
 #include <algorithm>
 #include <set>
@@ -16,6 +19,7 @@ void set_getmainfbsize(void (*fn)(int* w, int* h));
 void* gl4es_GetProcAddress(const char* name);
 void gl4es_pre_swap(void);
 void gl4es_post_swap(void);
+void cc_gl4es_set_default_fbo(unsigned int fbo);
 }
 
 static SDL_Window* g_pWindow = nullptr;
@@ -72,6 +76,12 @@ std::string LowLevelWindow_SDL::TryVideoMode(
     set_getprocaddress([](const char* n) { return SDL_GL_GetProcAddress(n); });
     set_getmainfbsize(MainFBSize);
     initialize_gl4es();
+#if defined(__APPLE__)
+    SDL_SysWMinfo info;
+    SDL_VERSION(&info.version);
+    if (SDL_GetWindowWMInfo(m_pWindow, &info))
+      cc_gl4es_set_default_fbo(info.info.uikit.framebuffer);
+#endif
     bNewDeviceOut = true;
   }
   SDL_GL_SetSwapInterval(p.vsync ? 1 : 0);

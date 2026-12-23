@@ -88,6 +88,7 @@ if(ANDROID)
   set_target_properties(ccmania PROPERTIES OUTPUT_NAME main)  # SDLActivity loads libmain.so
 elseif(CC_IOS)
   add_executable(ccmania MACOSX_BUNDLE ${FULL} ios_main.mm)
+  set_target_properties(ccmania PROPERTIES MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/Info.plist.in")
 else()
   add_executable(ccmania ${FULL} pc_main.cpp)
 endif()

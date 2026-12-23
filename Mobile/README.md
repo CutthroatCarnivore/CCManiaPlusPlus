@@ -1,30 +1,29 @@
-# CCMania++ mobile port (Android + iOS) — work in progress
+# CCMania++ on phones
 
-Status as of 12/22/2026. Nothing here is playable on a phone yet.
+The phone version is the normal engine and theme with a small set of phone drivers in
+`src/arch/Mobile/` (SDL2 for the window, sound, touch and controllers) and
+[gl4es](https://github.com/ptitSeb/gl4es) under the renderer. `src/CCShaderES.cpp` rewrites the
+theme's desktop shaders for OpenGL ES as they load.
 
-## Plan
-One shared mobile layer for both platforms:
-- Graphics: keep the existing OpenGL renderer and run it on OpenGL ES 2 through
-  gl4es (https://github.com/ptitSeb/gl4es, MIT), with the fixes in `gl4es-cc-fixes.patch`.
-- Window, touch, controllers and sound: SDL2 (new LowLevelWindow, InputHandler and
-  RageSoundDriver backends).
-- Touch: on-screen arrow pads during gameplay, tap and swipe navigation in menus.
-- Android: NDK build + APK. iOS: Xcode build + IPA for sideloading.
+| | |
+|---|---|
+| Android | `Mobile/android/` (Gradle). `.github/workflows/android.yml` builds the APK and plays a song on an emulator by touch. |
+| iPhone and iPad | `cmake -S Mobile -B build-ios -G "Unix Makefiles" -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCC_SDL_DIR=... -DCC_GL4ES_DIR=...`, then `Mobile/ios-package.sh` makes the unsigned IPA. |
+| PC | The same CMake project builds a Linux program that runs the phone code, for testing (a mouse is a finger). |
 
-## Proven so far (Linux, Mesa llvmpipe, OpenGL ES 2 through gl4es)
-- The engine starts, loads the theme and renders the title screen and menus correctly.
-  Run the Linux build with gl4es's libGL in front of libOpenGL.so.0 / libGLX.so.0:
-  `LIBGL_ES=2 LIBGL_GL=21 LD_LIBRARY_PATH=<dir with the gl4es symlinks> ./itgmania`
-- Two gl4es bugs fixed: its alpha-test wrapper declared `_gl4es_FragColor` and
-  `_gl4es_AlphaRef` on "the line before main", which lands inside a function when the
-  word "main" appears earlier in the shader.
+Sources: SDL 2.32.10, and gl4es `afa2a3466a91b6e84c284e95e7586107c4cbd869` with `gl4es-cc-fixes.patch` applied.
 
-## Open problems
-- Gameplay draws a white full-screen layer on ES 2 (HUD text still shows on top). Suspects:
-  the default starfield background shader (Kirby/starfield.frag) and the AFT screen capture
-  (CCCaptureScreen -> glCopyTexSubImage2D). `LIBGL_COPY=1` did not change it.
-- Shaders that rely on desktop GLSL 1.20 features fail to compile on ES and are skipped:
-  uniform initializers and implicit int-to-float conversion (tillvit/bloom.frag,
-  Lego/vignette.frag), and `Data/Shaders/GLSL/Texture matrix scaling.vert` fails to link.
-- Not started: SDL2 backends, touch controls, file layout on the device, Android and iOS
-  build projects, packaging.
+## Touch controls
+
+- In a song: four columns across the bottom half, Left Down Up Right. Any number of fingers, sliding allowed.
+- In menus: tap the middle for Start, tap a screen edge for that arrow, or swipe in the middle.
+- Top-left corner: Back (hold it in a song).
+
+## Testing without touching the glass
+
+Put an empty file named `cc_test_taps` in the game folder and the app taps through the menus and
+rolls over the four columns by itself. Put `off` in `Save/CC_Autoplay.txt` to have those taps judged.
+
+## Not done
+
+Background videos, USB lights, and pads that need a raw USB driver.

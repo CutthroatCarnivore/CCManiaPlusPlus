@@ -1,0 +1,62 @@
+diff --git a/src/gl/fpe_shader.c b/src/gl/fpe_shader.c
+index 7b22ef7..5d3b6c5 100644
+--- a/src/gl/fpe_shader.c
++++ b/src/gl/fpe_shader.c
+@@ -1726,6 +1726,22 @@ if(default_fragment) printf("fpe_CustomVertexShader(%p, %p, %d)\n%s\ncolor=%d\n"
+ 
+     return (const char* const*)&shad;
+ }
++// CC fork: first position after the last #version/#extension line, where a global
++// declaration is always legal. gl4es used "the line before main", which lands inside a
++// function when the word "main" first shows up in a comment or an identifier.
++static char* cc_shader_top(char* sh) {
++    char* at = sh;
++    for (char* p = sh; p && *p; ) {
++        char* e = strstr(p, "#extension");
++        char* v = strstr(p, "#version");
++        char* n = (e && v) ? ((e < v) ? e : v) : (e ? e : v);
++        if (!n) break;
++        p = strchr(n, '\n');
++        if (!p) break;
++        at = ++p;
++    }
++    return at;
++}
+ const char* const* fpe_CustomFragmentShader(const char* initial, fpe_state_t* state)
+ {
+     // the shader is unconverted yet!
+@@ -1769,8 +1785,10 @@ const char* const* fpe_CustomFragmentShader(const char* initial, fpe_state_t* st
+         // wrap real main...
+         shad = gl4es_inplace_replace(shad, &shad_cap, "main", "_gl4es_main");
+         if(is_fragcolor) {
+-            int l_main = gl4es_getline_for(shad, gl4es_prev_str(shad, strstr(shad, "_gl4es_main"))) - 1;
+-            shad = gl4es_inplace_insert(gl4es_getline(shad, l_main), "lowp vec4 _gl4es_FragColor;\n", shad, &shad_cap);
++            // CC fork: declare it at the top (after the last #version/#extension line), so
++            // helper functions defined before main() that write gl_FragColor still compile.
++            char* cc_at = cc_shader_top(shad);
++            shad = gl4es_inplace_insert(cc_at, "lowp vec4 _gl4es_FragColor;\n", shad, &shad_cap);
+             shad = gl4es_inplace_replace(shad, &shad_cap, "gl_FragColor", "_gl4es_FragColor");
+         }
+     }
+@@ -1795,7 +1813,7 @@ const char* const* fpe_CustomFragmentShader(const char* initial, fpe_state_t* st
+         //*** Alpha Test
+         if(alpha_test) {
+             if(alpha_test && alpha_func>FPE_NEVER) {
+-                shad = gl4es_inplace_insert(gl4es_getline(shad, headline), gl4es_alphaRefSource, shad, &shad_cap);
++                shad = gl4es_inplace_insert(cc_shader_top(shad), gl4es_alphaRefSource, shad, &shad_cap);
+                 headline+=gl4es_countline(gl4es_alphaRefSource);
+             } 
+             if(comments) {
+diff --git a/src/gl/framebuffers.c b/src/gl/framebuffers.c
+index b0f0299..c068756 100644
+--- a/src/gl/framebuffers.c
++++ b/src/gl/framebuffers.c
+@@ -1814,3 +1814,8 @@ AliasExport(void,glClearNamedFramebufferiv,EXT,(GLuint framebuffer, GLenum buffe
+ AliasExport(void,glClearNamedFramebufferuiv,EXT,(GLuint framebuffer, GLenum buffer, GLint drawbuffer, const GLuint *value));
+ AliasExport(void,glClearNamedFramebufferfv,EXT,(GLuint framebuffer, GLenum buffer, GLint drawbuffer, const GLfloat *value));
+ AliasExport(void,glClearNamedFramebufferfi,EXT,(GLuint framebuffer, GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil));
++
++// CC fork: on iOS the screen isn't framebuffer 0 but one that the windowing code made.
++void cc_gl4es_set_default_fbo(GLuint fbo) {
++    glstate->fbo.mainfbo_fbo = fbo;
++}

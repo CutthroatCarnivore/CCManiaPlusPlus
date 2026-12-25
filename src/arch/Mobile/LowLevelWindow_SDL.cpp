@@ -65,7 +65,12 @@ std::string LowLevelWindow_SDL::TryVideoMode(
              SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_RESIZABLE;
 #else
   // Touchscreen laptops: fill the screen (the Chromebook launcher asks for this).
-  if (SDL_getenv("CC_MOBILE_FULLSCREEN")) flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+  SDL_DisplayMode m;
+  if (SDL_getenv("CC_MOBILE_FULLSCREEN") && SDL_GetCurrentDisplayMode(0, &m) == 0) {
+    flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+    w = m.w;  // don't count on the window manager to grow it afterwards
+    h = m.h;
+  }
 #endif
     m_pWindow = SDL_CreateWindow(
         "CCMania++", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, flags);

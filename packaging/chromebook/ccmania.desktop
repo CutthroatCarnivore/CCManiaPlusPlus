@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CCMania++
+Comment=Dance game with NotITG mod charts, by Cutthroat Carnivore
+Exec=ccmania
+Icon=ccmania
+Terminal=false
+Categories=Game;ArcadeGame;

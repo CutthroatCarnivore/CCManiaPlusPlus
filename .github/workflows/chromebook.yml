@@ -1,0 +1,108 @@
+name: Chromebook build
+
+on:
+  push:
+    branches: [chromebook-beta1]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix: { include: [ { os: ubuntu-24.04, arch: amd64 }, { os: ubuntu-24.04-arm, arch: arm64 } ] }
+    runs-on: ${{ matrix.os }}
+    container: debian:12
+    timeout-minutes: 120
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: |
+          apt-get update -q && apt-get install -qy --no-install-recommends ca-certificates git curl build-essential cmake ninja-build nasm pkg-config python3 file \
+            libgtk-3-dev libglu1-mesa-dev libgl-dev libegl-dev libgles-dev libpulse-dev libasound2-dev libudev-dev libusb-1.0-0-dev \
+            libx11-dev libxext-dev libxtst-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxkbcommon-dev libbz2-dev >/dev/null
+      - uses: actions/checkout@v4
+      - name: Sources and game files
+        run: |
+          git config --global --add safe.directory '*'
+          git submodule update --init --depth 1 extern/IXWebSocket extern/mbedtls extern/zlib extern/ffmpeg extern/ogg extern/vorbis extern/libtommath extern/libtomcrypt extern/libusb extern/hidapi extern/stb
+          mkdir -p /w && cd /w
+          git clone -q --depth 1 -b release-2.32.10 https://github.com/libsdl-org/SDL
+          git clone -q https://github.com/ptitSeb/gl4es
+          git -C gl4es checkout -q afa2a3466a91b6e84c284e95e7586107c4cbd869
+          git -C gl4es apply "$GITHUB_WORKSPACE/Mobile/gl4es-cc-fixes.patch"
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/linux-beta1/CCManiaPlusPlus-LinuxBeta1-x86_64.tar.gz" | tar -xz
+          sed -i 's/^Platform=.*/Platform=Chromebook/' CCManiaPlusPlus/CCMANIA_BUILD.txt
+      - name: Build the game
+        run: |
+          cmake -G Ninja -S . -B /w/desk -DCMAKE_BUILD_TYPE=Release -DWITH_CLUB_FANTASTIC=Off > /w/cfg.log 2>&1 || { tail -40 /w/cfg.log; exit 1; }
+          ninja -C /w/desk > /w/desk.log 2>&1 || { grep -E "error|undefined|FAILED" /w/desk.log | head -40; tail -20 /w/desk.log; exit 1; }
+          find . /w/desk -maxdepth 2 -name itgmania -type f -exec ls -la {} \;
+      - name: Build the touch version
+        run: |
+          cmake -G Ninja -S Mobile -B /w/touch -DCMAKE_BUILD_TYPE=Release -DCC_SDL_DIR=/w/SDL -DCC_GL4ES_DIR=/w/gl4es > /w/cfg2.log 2>&1 || { tail -40 /w/cfg2.log; exit 1; }
+          ninja -C /w/touch ccmania > /w/touch.log 2>&1 || { grep -E "error|undefined|FAILED" /w/touch.log | head -40; exit 1; }
+      - name: Package
+        run: |
+          B=$(find . /w/desk -maxdepth 2 -name itgmania -type f | head -1)
+          bash packaging/chromebook/package.sh "$B" /w/touch/ccmania /w/CCManiaPlusPlus out deb
+          mkdir bin && cp "$B" bin/itgmania && cp /w/touch/ccmania bin/ccmania-touch
+          dpkg-deb -I out/*.deb
+      - uses: actions/upload-artifact@v4
+        with: { name: "deb-${{ matrix.arch }}", path: out/*.deb, compression-level: 0, retention-days: 5 }
+      - uses: actions/upload-artifact@v4
+        with: { name: "bin-${{ matrix.arch }}", path: bin, retention-days: 5 }
+
+  rpm:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    container: fedora:44
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: dnf install -qy rpm-build git tar gzip findutils binutils
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: bin-amd64, path: bin }
+      - run: |
+          mkdir /w && curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/linux-beta1/CCManiaPlusPlus-LinuxBeta1-x86_64.tar.gz" | tar -xz -C /w
+          sed -i 's/^Platform=.*/Platform=Chromebook/' /w/CCManiaPlusPlus/CCMANIA_BUILD.txt
+          bash packaging/chromebook/package.sh bin/itgmania bin/ccmania-touch /w/CCManiaPlusPlus out rpm
+          rpm -qpR out/*.rpm
+      - uses: actions/upload-artifact@v4
+        with: { name: rpm, path: out/*.rpm, compression-level: 0, retention-days: 5 }
+
+  test:
+    needs: [build, rpm]
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: debian12-amd64, os: ubuntu-24.04, image: "debian:12", art: deb-amd64 }
+          - { n: debian13-amd64, os: ubuntu-24.04, image: "debian:13", art: deb-amd64 }
+          - { n: debian12-arm64, os: ubuntu-24.04-arm, image: "debian:12", art: deb-arm64 }
+          - { n: fedora44, os: ubuntu-24.04, image: "fedora:44", art: rpm }
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: if command -v apt-get >/dev/null; then apt-get update -q && apt-get install -qy git >/dev/null; else dnf install -qy git; fi
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: "${{ matrix.art }}", path: pkg }
+      - name: Install it the way a person would, with nothing else added
+        run: |
+          if command -v apt-get >/dev/null; then apt-get install -qy ./pkg/*.deb | tail -3; else dnf install -qy ./pkg/*.rpm | tail -3; fi
+          ls /opt/ccmaniaplusplus; if ldd /opt/ccmaniaplusplus/itgmania | grep "not found"; then exit 1; fi
+      - name: Play
+        run: |
+          if command -v apt-get >/dev/null; then apt-get install -qy xvfb xdotool imagemagick >/dev/null; else dnf install -qy xorg-x11-server-Xvfb xdotool ImageMagick >/dev/null; fi
+          bash packaging/chromebook/test.sh "$PWD/shots" 
+          tail -n 5 shots/*.out; for f in shots/*-log.txt; do echo "== $f"; grep -iE "OpenGL|renderer|crash|driver" "$f" | head -12; tail -n 3 "$f"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.n }}", path: shots, retention-days: 5 }

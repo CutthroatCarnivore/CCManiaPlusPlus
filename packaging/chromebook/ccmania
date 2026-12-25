@@ -1,0 +1,47 @@
+#!/bin/sh
+# Starts CCMania++. The game is in /opt/ccmaniaplusplus; everything you add or save is in
+# ~/CCMania (on ChromeOS: Files > Linux files > CCMania).
+set -e
+APP=/opt/ccmaniaplusplus
+D="${CCMANIA_HOME:-$HOME/CCMania}"
+
+# Folders you can add to: real folders, with the built-in items linked in.
+for d in Songs Courses NoteSkins Characters Announcers; do
+  mkdir -p "$D/$d"
+  for i in "$APP/$d"/*; do
+    [ -e "$i" ] || continue
+    [ -e "$D/$d/${i##*/}" ] || ln -sfn "$i" "$D/$d/${i##*/}"
+  done
+done
+mkdir -p "$D/Save" "$D/Cache" "$D/Logs" "$D/Screenshots" "$D/Packages" "$D/Downloads"
+for d in Save CCFreestyle; do
+  [ -d "$APP/$d" ] || continue
+  mkdir -p "$D/$d"
+  (cd "$APP/$d" && find . -type f) | while IFS= read -r f; do
+    [ -e "$D/$d/$f" ] && continue
+    mkdir -p "$(dirname "$D/$d/$f")"; cp "$APP/$d/$f" "$D/$d/$f"
+  done
+done
+
+if [ "$1" = "--touch" ]; then
+  shift
+  T="${XDG_DATA_HOME:-$HOME/.local/share}/ccmania-touch"
+  mkdir -p "$T/Save" "$D/Save/LocalProfiles"
+  [ -e "$T/Songs" ] || ln -s "$D/Songs" "$T/Songs"
+  [ -e "$T/Save/LocalProfiles" ] || ln -s "$D/Save/LocalProfiles" "$T/Save/LocalProfiles"
+  export CC_MOBILE_DATA="$APP" CC_MOBILE_HOME="$T"
+  [ -n "$CCMANIA_WINDOWED" ] || export CC_MOBILE_FULLSCREEN=1
+  exec "$APP/ccmania-touch" "$@"
+fi
+
+# Everything else is linked straight to the installed game.
+for i in "$APP"/*; do
+  n="${i##*/}"
+  case "$n" in itgmania|ccmania-touch) continue ;; esac
+  if [ -L "$D/$n" ] || [ ! -e "$D/$n" ]; then ln -sfn "$i" "$D/$n"; fi
+done
+[ -e "$D/Portable.ini" ] || : > "$D/Portable.ini"
+# The engine works out its folder from where its program file really is, so it gets a copy.
+cmp -s "$APP/itgmania" "$D/itgmania" || { cp "$APP/itgmania" "$D/itgmania.new"; mv -f "$D/itgmania.new" "$D/itgmania"; }
+cd "$D"
+exec ./itgmania "$@"

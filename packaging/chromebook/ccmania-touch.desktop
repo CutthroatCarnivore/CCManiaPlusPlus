@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CCMania++ Touch
+Comment=CCMania++ with on-screen arrows for touchscreens
+Exec=ccmania --touch
+Icon=ccmania
+Terminal=false
+Categories=Game;ArcadeGame;
